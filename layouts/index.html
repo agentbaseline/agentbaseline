@@ -590,15 +590,17 @@
       <li>Prove its outcomes.</li>
     </ul>
 
-    {{/* One line per reference architecture, newest first, named by the
-         paper's own title, unlike any other link on the page. The series
-         lives at /reference-architecture; each paper has its own address
-         under it (params.refarchs.order, hugo.toml). */}}
-    {{- range $i := seq (len site.Params.refarchs.order) 1 }}
-    {{- with index site.Params (index site.Params.refarchs.order (sub $i 1)) }}
-    <p class="second"><span class="k">{{ if partial "ra-new.html" (index site.Params.refarchs.order (sub $i 1)) }}New · {{ end }}{{ .published }}</span>
+    {{/* The newest reference architecture, named by the paper's own title,
+         unlike any other link on the page. One line, not the series: this
+         hangs off the tenets' track on a negative margin, so a second line
+         lands on top of the first rather than under it, and the first screen
+         is where the current paper is announced — the whole series is one
+         click away at /reference-architecture. The last entry of
+         params.refarchs.order (hugo.toml) is the newest. */}}
+    {{- $newest := index site.Params.refarchs.order (sub (len site.Params.refarchs.order) 1) }}
+    {{- with index site.Params $newest }}
+    <p class="second"><span class="k">{{ if partial "ra-new.html" $newest }}New · {{ end }}{{ .published }}</span>
       <a href="/reference-architecture/{{ .slug }}">{{ .title }}</a></p>
-    {{- end }}
     {{- end }}
 
   </header>
