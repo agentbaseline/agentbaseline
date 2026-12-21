@@ -1,42 +1,121 @@
 {
  "W": 736,
- "H": 388,
+ "H": 578,
  "shapes": [
   {
-   "tag": "containment",
-   "kind": "guardzone",
-   "x": 254,
+   "tag": "inbound",
+   "kind": "card",
+   "x": 18,
    "y": 18,
-   "w": 228,
-   "h": 170,
-   "solid": false,
+   "w": 200,
+   "h": 62,
+   "solid": true,
+   "sw": 1
+  },
+  {
+   "tag": "identity",
+   "kind": "guard",
+   "x": 294,
+   "y": 18,
+   "w": 190,
+   "h": 52,
+   "solid": true,
    "sw": 1.25
   },
   {
-   "tag": "badgecontainment",
+   "tag": "badgeidentity",
    "kind": "badge",
-   "x": 246,
+   "x": 286,
    "y": 10,
    "w": 16,
    "h": 16,
    "solid": true
   },
   {
+   "tag": "containment",
+   "kind": "guardzone",
+   "x": 18,
+   "y": 108,
+   "w": 500,
+   "h": 290,
+   "solid": false,
+   "sw": 1.25
+  },
+  {
+   "tag": "badgecontainment",
+   "kind": "badge",
+   "x": 10,
+   "y": 100,
+   "w": 16,
+   "h": 16,
+   "solid": true
+  },
+  {
+   "tag": "sandbox",
+   "kind": "zone",
+   "x": 30,
+   "y": 146,
+   "w": 218,
+   "h": 238,
+   "solid": false,
+   "sw": 1
+  },
+  {
    "tag": "agent",
    "kind": "agent",
-   "x": 270,
-   "y": 94,
-   "w": 196,
-   "h": 66,
+   "x": 42,
+   "y": 258,
+   "w": 194,
+   "h": 52,
    "solid": true,
    "sw": 1
   },
   {
-   "tag": "untrusted",
+   "tag": "proxy",
+   "kind": "zone",
+   "x": 264,
+   "y": 146,
+   "w": 242,
+   "h": 238,
+   "solid": false,
+   "sw": 1
+  },
+  {
+   "tag": "route",
    "kind": "card",
-   "x": 18,
-   "y": 94,
-   "w": 200,
+   "x": 276,
+   "y": 196,
+   "w": 218,
+   "h": 52,
+   "solid": true,
+   "sw": 1
+  },
+  {
+   "tag": "scheck",
+   "kind": "card",
+   "x": 276,
+   "y": 258,
+   "w": 218,
+   "h": 52,
+   "solid": true,
+   "sw": 1
+  },
+  {
+   "tag": "icheck",
+   "kind": "card",
+   "x": 276,
+   "y": 320,
+   "w": 218,
+   "h": 52,
+   "solid": true,
+   "sw": 1
+  },
+  {
+   "tag": "business",
+   "kind": "card",
+   "x": 546,
+   "y": 258,
+   "w": 170,
    "h": 52,
    "solid": true,
    "sw": 1
@@ -45,8 +124,8 @@
    "tag": "supply",
    "kind": "guard",
    "x": 18,
-   "y": 224,
-   "w": 200,
+   "y": 428,
+   "w": 220,
    "h": 52,
    "solid": true,
    "sw": 1.25
@@ -55,46 +134,17 @@
    "tag": "badgesupply",
    "kind": "badge",
    "x": 10,
-   "y": 216,
+   "y": 420,
    "w": 16,
    "h": 16,
    "solid": true
-  },
-  {
-   "tag": "identity",
-   "kind": "guard",
-   "x": 518,
-   "y": 94,
-   "w": 200,
-   "h": 80,
-   "solid": true,
-   "sw": 1.25
-  },
-  {
-   "tag": "badgeidentity",
-   "kind": "badge",
-   "x": 510,
-   "y": 86,
-   "w": 16,
-   "h": 16,
-   "solid": true
-  },
-  {
-   "tag": "business",
-   "kind": "card",
-   "x": 518,
-   "y": 224,
-   "w": 200,
-   "h": 52,
-   "solid": true,
-   "sw": 1
   },
   {
    "tag": "observability",
    "kind": "guard",
    "x": 18,
-   "y": 318,
-   "w": 700,
+   "y": 508,
+   "w": 698,
    "h": 52,
    "solid": true,
    "sw": 1.25
@@ -103,7 +153,7 @@
    "tag": "badgeobservability",
    "kind": "badge",
    "x": 10,
-   "y": 310,
+   "y": 500,
    "w": 16,
    "h": 16,
    "solid": true
@@ -111,16 +161,16 @@
  ],
  "links": [
   {
-   "tag": "untrusted-agent",
+   "tag": "inbound-sandbox",
    "kind": "flow",
    "pts": [
     [
-     218,
-     120
+     158,
+     80
     ],
     [
-     270,
-     120
+     158,
+     146
     ]
    ],
    "head": true,
@@ -128,20 +178,16 @@
    "free": false
   },
   {
-   "tag": "supply-agent",
+   "tag": "supply-sandbox",
    "kind": "flow",
    "pts": [
     [
-     218,
-     250
+     118,
+     384
     ],
     [
-     290,
-     250
-    ],
-    [
-     290,
-     160
+     118,
+     428
     ]
    ],
    "head": true,
@@ -149,16 +195,20 @@
    "free": false
   },
   {
-   "tag": "agent-identity",
+   "tag": "scheck-supply",
    "kind": "grant",
    "pts": [
     [
-     466,
-     120
+     238,
+     454
     ],
     [
-     518,
-     120
+     388,
+     454
+    ],
+    [
+     388,
+     384
     ]
    ],
    "head": true,
@@ -166,16 +216,67 @@
    "free": false
   },
   {
-   "tag": "identity-business",
+   "tag": "icheck-identity",
    "kind": "grant",
    "pts": [
     [
-     618.0,
-     174
+     388,
+     70
     ],
     [
-     618.0,
-     224
+     388,
+     146
+    ]
+   ],
+   "head": true,
+   "group": null,
+   "free": false
+  },
+  {
+   "tag": "agent-proxy",
+   "kind": "grant",
+   "pts": [
+    [
+     236,
+     284
+    ],
+    [
+     264,
+     284
+    ]
+   ],
+   "head": true,
+   "group": null,
+   "free": false
+  },
+  {
+   "tag": "proxy-business",
+   "kind": "grant",
+   "pts": [
+    [
+     506,
+     284
+    ],
+    [
+     546,
+     284
+    ]
+   ],
+   "head": true,
+   "group": null,
+   "free": false
+  },
+  {
+   "tag": "telemetry",
+   "kind": "record",
+   "pts": [
+    [
+     448,
+     398
+    ],
+    [
+     448,
+     508
     ]
    ],
    "head": true,

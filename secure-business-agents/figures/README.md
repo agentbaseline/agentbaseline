@@ -57,18 +57,37 @@ why: the Fifth Draft's figure shows a different example.
 
 ## Figure 2 — the four security boundaries around one agent
 
-Section: "The four security boundaries". Carries over with one departure.
+Section: "The four security boundaries". Redrawn on 21 December 2026 to the
+working group's own revision, which opens containment up; the departure below
+carries over from the first version.
 
-- CONTAINMENT is the room the agent runs in, and the AGENT (untrusted, holds no
-  secrets) sits inside it. The other three boundaries sit outside.
-- Left, outside: UNTRUSTED CONTENT (email, tickets, docs) and AGENTIC SUPPLY
-  CHAIN (approved sources only) reach the agent.
-- Right, outside: IDENTITY AND ACCESS (checks policy on every request, attaches
-  a scoped credential) takes the agent's request and passes it to BUSINESS
-  SYSTEMS (CRM, finance, email). Those two connectors carry the accent: this is
-  the path authority travels.
+- CONTAINMENT holds two places, not one. The CONTAINER SANDBOX (no secrets, no
+  direct egress) holds the AGENT (untrusted, no secrets). Beside it, still
+  inside containment, the EGRESS PROXY (outside the container) holds the three
+  checks every call meets: NETWORK (approved egress only), SUPPLY CHAIN CHECK
+  (consults agentic supply chain) and IDENTITY CHECK (IAM lookup, credential
+  swap). Both places are dashed, because traffic crosses them.
+- This is the whole point of the revision. The first version drew containment
+  as one room and left the way out implicit, so a reader could take the agent's
+  own box as the thing doing the enforcing. Here the agent's box has no exit,
+  and each of the proxy's three checks is where one of the other boundaries is
+  consulted. That is what the caption claims.
+- In at the top: INBOUND REQUESTS (prompts, events, webhooks; content may be
+  untrusted) land on the sandbox. Out to the right: the proxy passes the call
+  to BUSINESS SYSTEMS (CRM, finance, email), outside containment.
+- The two boundaries the proxy consults answer it, so their connectors carry a
+  head at each end: IDENTITY AND ACCESS (IAM, scoped credentials) above, and
+  AGENTIC SUPPLY CHAIN (approved sources, build time) below, which also feeds
+  what is in the sandbox at build time.
 - Across the foot, full width: OBSERVABILITY, one record per run, outside the
-  agent's reach.
+  agent's reach, with a TELEMETRY connector leaving containment for it. That
+  connector is accented and solid, a third kind the kit did not have: the
+  record is traffic rather than a decision, and it is kept where the agent
+  cannot reach it.
+- On a phone the three outer boundaries land on containment's own edge instead
+  of on the proxy check each one answers, and the telemetry connector is
+  dropped: observability sits below the business systems, so a line to it would
+  have to cross the cards in between. Both are stated in the alt text.
 - The departure: the Fifth Draft drew MEMORY outside containment, unnumbered.
   It is gone. The paper's Memory section says memory cuts across all four
   boundaries rather than forming a fifth, so a fifth card in the figure whose
