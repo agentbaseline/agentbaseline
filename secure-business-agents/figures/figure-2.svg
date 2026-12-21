@@ -44,7 +44,7 @@
   <text x="20" y="441" font-family="Figtree,'Avenir Next','Helvetica Neue',sans-serif" font-size="12.5" fill="#1A1C1A" font-weight="600">Agentic supply chain</text>
   <text x="20" y="457.0" font-family="'IBM Plex Serif',Charter,Georgia,serif" font-size="12.25" fill="#5A5E5A" font-weight="400">Approved sources, build time</text>
   <path d="M150 72 L150 138" fill="none" stroke="#797D79" stroke-width="1.1" marker-end="url(#ba2-a)"/>
-  <path d="M110 376 L110 420" fill="none" stroke="#797D79" stroke-width="1.1" marker-end="url(#ba2-a)"/>
+  <path d="M110 420 L110 376" fill="none" stroke="#797D79" stroke-width="1.1" marker-end="url(#ba2-a)"/>
   <path d="M230 446 L380 446 L380 376" fill="none" stroke="#5A7A00" stroke-width="1.25" stroke-dasharray="5 3" marker-start="url(#ba2-g)" marker-end="url(#ba2-g)"/>
   <path d="M380 62 L380 138" fill="none" stroke="#5A7A00" stroke-width="1.25" stroke-dasharray="5 3" marker-start="url(#ba2-g)" marker-end="url(#ba2-g)"/>
   <path d="M228 276 L256 276" fill="none" stroke="#5A7A00" stroke-width="1.25" stroke-dasharray="5 3" marker-end="url(#ba2-g)"/>

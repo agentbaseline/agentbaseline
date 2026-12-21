@@ -379,7 +379,11 @@ def figure_2():
     # of a boundary is a decision, so it is accented and dashed, and it carries
     # a head at each end: the check asks, the boundary answers.
     f.link([(150, 72), (150, ZONE_Y)], "flow", tag="inbound-sandbox")
-    f.link([(110, ZONE_Y + ZONE_H), (110, 420)], "flow", tag="supply-sandbox")
+    # Source first, so the head lands on the sandbox: the supply chain admits
+    # what the container loads at build time, not the other way round. Written
+    # the other way round this draws the sandbox reporting into the supply
+    # chain, which is a different claim and a wrong one.
+    f.link([(110, 420), (110, ZONE_Y + ZONE_H)], "flow", tag="supply-sandbox")
     f.link([(230, 446), (380, 446), (380, ZONE_Y + ZONE_H)], "grant",
            tag="scheck-supply", both=True)
     f.link([(380, 62), (380, ZONE_Y)], "grant", tag="icheck-identity", both=True)
