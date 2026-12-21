@@ -1,43 +1,24 @@
 {
  "W": 376,
- "H": 576,
+ "H": 816,
  "shapes": [
   {
-   "tag": "untrusted",
+   "tag": "inbound",
    "kind": "card",
    "x": 18,
    "y": 18,
-   "w": 164,
-   "h": 66,
+   "w": 340,
+   "h": 62,
    "solid": true,
    "sw": 1
-  },
-  {
-   "tag": "supply",
-   "kind": "guard",
-   "x": 194,
-   "y": 18,
-   "w": 164,
-   "h": 66,
-   "solid": true,
-   "sw": 1.25
-  },
-  {
-   "tag": "badgesupply",
-   "kind": "badge",
-   "x": 186,
-   "y": 10,
-   "w": 16,
-   "h": 16,
-   "solid": true
   },
   {
    "tag": "containment",
    "kind": "guardzone",
    "x": 18,
-   "y": 116,
+   "y": 108,
    "w": 340,
-   "h": 150,
+   "h": 420,
    "solid": false,
    "sw": 1.25
   },
@@ -45,18 +26,68 @@
    "tag": "badgecontainment",
    "kind": "badge",
    "x": 10,
-   "y": 108,
+   "y": 100,
    "w": 16,
    "h": 16,
    "solid": true
   },
   {
+   "tag": "sandbox",
+   "kind": "zone",
+   "x": 30,
+   "y": 146,
+   "w": 316,
+   "h": 114,
+   "solid": false,
+   "sw": 1
+  },
+  {
    "tag": "agent",
    "kind": "agent",
-   "x": 34,
-   "y": 174,
-   "w": 308,
-   "h": 76,
+   "x": 42,
+   "y": 196,
+   "w": 292,
+   "h": 52,
+   "solid": true,
+   "sw": 1
+  },
+  {
+   "tag": "proxy",
+   "kind": "zone",
+   "x": 30,
+   "y": 276,
+   "w": 316,
+   "h": 238,
+   "solid": false,
+   "sw": 1
+  },
+  {
+   "tag": "route",
+   "kind": "card",
+   "x": 42,
+   "y": 326,
+   "w": 292,
+   "h": 52,
+   "solid": true,
+   "sw": 1
+  },
+  {
+   "tag": "scheck",
+   "kind": "card",
+   "x": 42,
+   "y": 388,
+   "w": 292,
+   "h": 52,
+   "solid": true,
+   "sw": 1
+  },
+  {
+   "tag": "icheck",
+   "kind": "card",
+   "x": 42,
+   "y": 450,
+   "w": 292,
+   "h": 52,
    "solid": true,
    "sw": 1
   },
@@ -64,8 +95,8 @@
    "tag": "identity",
    "kind": "guard",
    "x": 18,
-   "y": 306,
-   "w": 340,
+   "y": 556,
+   "w": 164,
    "h": 66,
    "solid": true,
    "sw": 1.25
@@ -74,7 +105,26 @@
    "tag": "badgeidentity",
    "kind": "badge",
    "x": 10,
-   "y": 298,
+   "y": 548,
+   "w": 16,
+   "h": 16,
+   "solid": true
+  },
+  {
+   "tag": "supply",
+   "kind": "guard",
+   "x": 212,
+   "y": 556,
+   "w": 154,
+   "h": 66,
+   "solid": true,
+   "sw": 1.25
+  },
+  {
+   "tag": "badgesupply",
+   "kind": "badge",
+   "x": 204,
+   "y": 548,
    "w": 16,
    "h": 16,
    "solid": true
@@ -83,7 +133,7 @@
    "tag": "business",
    "kind": "card",
    "x": 18,
-   "y": 404,
+   "y": 650,
    "w": 340,
    "h": 52,
    "solid": true,
@@ -93,7 +143,7 @@
    "tag": "observability",
    "kind": "guard",
    "x": 18,
-   "y": 488,
+   "y": 730,
    "w": 340,
    "h": 66,
    "solid": true,
@@ -103,7 +153,7 @@
    "tag": "badgeobservability",
    "kind": "badge",
    "x": 10,
-   "y": 480,
+   "y": 722,
    "w": 16,
    "h": 16,
    "solid": true
@@ -111,16 +161,67 @@
  ],
  "links": [
   {
-   "tag": "untrusted-containment",
+   "tag": "inbound-containment",
    "kind": "flow",
    "pts": [
     [
+     188,
+     80
+    ],
+    [
+     188,
+     108
+    ]
+   ],
+   "head": true,
+   "group": null,
+   "free": false
+  },
+  {
+   "tag": "agent-proxy",
+   "kind": "grant",
+   "pts": [
+    [
+     188,
+     248
+    ],
+    [
+     188,
+     276
+    ]
+   ],
+   "head": true,
+   "group": null,
+   "free": false
+  },
+  {
+   "tag": "proxy-business",
+   "kind": "grant",
+   "pts": [
+    [
+     193,
+     514
+    ],
+    [
+     193,
+     650
+    ]
+   ],
+   "head": true,
+   "group": null,
+   "free": false
+  },
+  {
+   "tag": "identity-containment",
+   "kind": "grant",
+   "pts": [
+    [
      100,
-     84
+     556
     ],
     [
      100,
-     116
+     528
     ]
    ],
    "head": true,
@@ -132,46 +233,12 @@
    "kind": "flow",
    "pts": [
     [
-     276,
-     84
+     289,
+     556
     ],
     [
-     276,
-     116
-    ]
-   ],
-   "head": true,
-   "group": null,
-   "free": false
-  },
-  {
-   "tag": "containment-identity",
-   "kind": "grant",
-   "pts": [
-    [
-     328,
-     266
-    ],
-    [
-     328,
-     306
-    ]
-   ],
-   "head": true,
-   "group": null,
-   "free": false
-  },
-  {
-   "tag": "identity-business",
-   "kind": "grant",
-   "pts": [
-    [
-     188,
-     372
-    ],
-    [
-     188,
-     404
+     289,
+     528
     ]
    ],
    "head": true,

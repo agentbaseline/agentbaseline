@@ -1,8 +1,8 @@
 {
   "artifact": "static/secure-business-agents.pdf",
-  "bytes": 516468,
+  "bytes": 525481,
   "pages": 24,
-  "sha256": "72907e0d9be7a438fac16fb44ac46907b10a437345e5e84599ec98497c70c467",
+  "sha256": "fcb240a45561958650b1cc828e97a3e37a6c0738c4529deacc82cc6413261398",
   "source_date_epoch": "1797854400",
   "built_by": {
     "producer": "Skia/PDF m155",
@@ -17,9 +17,9 @@
     "content/reference-architecture/secure-business-agents.md": "7f7f1595fa4f5293b8445b87a839fa55d96b47bdec3582ce0af78291dd2fb34a",
     "secure-business-agents/contributors.yaml": "6b686aaa96f9a29c574f519b780682ed038f6a05747839eaf621513faf18d003",
     "secure-business-agents/figures/figure-1.svg": "8c61cd0feb3595a70ab1ace00afacbbd40e83814f70dddfe72ac38c6c6fe03b2",
-    "secure-business-agents/figures/figure-2.svg": "d234fb8484fc2b6997fcda983a303d65377a638b16aa6c9a63ccb77eab31a955",
+    "secure-business-agents/figures/figure-2.svg": "95a0b27fa822645652e4c6580c8b6493f1e36f7488162809249fc9c3fe82a175",
     "secure-business-agents/figures/figure-3.svg": "8b74788d738e09c8979ec2e99d79b8fe40794db3684bb7b5f242360615b1014c",
-    "secure-business-agents/secure-business-agents.md": "8080a18f7c115f20321e73f943398a1dd973bfe9f766c556479d10c5af5f2d97",
+    "secure-business-agents/secure-business-agents.md": "b7a1fa484323bb75b2332a841852112540823478ef066daa3b4f39c61576588b",
     "static/fonts/chakra-petch-normal-500-latin.woff2": "adf007cd277ef6dac0c8cecacfb60cc5e24e7c8bcce4db98aa233bd3a88ef5a3",
     "static/fonts/chakra-petch-normal-600-latin.woff2": "4d6d5f0b31b3a471a843779c4ecada040e5bc291f96bca9805a94293fe8003fa",
     "static/fonts/figtree-italic-400-latin.woff2": "9341f363343c85f00e5a23573accc776baaf0b59ab2eda0560f206e22ac57c04",

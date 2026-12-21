@@ -103,12 +103,16 @@ ALT = {
        "and the whole chain, so the 25% the rep asked for is refused as above the "
        "rep's 10% limit and 10% is applied. A record at the foot holds the rep, "
        "both agents, what was asked, what was applied, and the rule that capped it.",
-    2: "One agent, untrusted and holding no secrets, sits inside containment. "
-       "Untrusted content and the agentic supply chain reach it from the left, the "
-       "supply chain admitting only approved sources. On the right, identity and "
-       "access checks policy on every request and attaches a scoped credential "
-       "before anything reaches the business systems. Across the foot, "
-       "observability keeps one record per run, outside the agent's reach.",
+    2: "One agent, untrusted and holding no secrets, runs in a container sandbox "
+       "with no direct egress. The sandbox sits inside containment, and so does an "
+       "egress proxy outside the container, which is the only way a call reaches "
+       "anything. The proxy makes three checks in turn: the network route, against "
+       "approved egress only; the agentic supply chain, which admits approved "
+       "sources at build time; and identity, which looks up IAM and swaps in a "
+       "scoped credential. Only then does the call reach the business systems. "
+       "Inbound requests arrive from outside, and their content may be untrusted. "
+       "Across the foot, observability keeps one record per run, outside the "
+       "agent's reach, written by telemetry leaving containment.",
     3: "A calendar invite, untrusted input, triggers a sales agent acting for the "
        "account executive inside a sandbox holding no secrets. The agent loads only "
        "reviewed, pinned skills from the registry, and reaches the CRM and tickets "
@@ -227,12 +231,18 @@ class BA(Fig):
         return (x, y, w, h)
 
     # ── connectors ──
-    def link(self, pts, kind="flow", head=True, tag="", bar=False, free=False):
+    def link(self, pts, kind="flow", head=True, tag="", bar=False, free=False,
+             both=False):
         """An orthogonal connector. flow: a request or traffic (faint, solid).
-        grant: an authorization decision (accent, dashed). bar: ends in a stop
-        instead of a head — the call was blocked."""
+        grant: an authorization decision (accent, dashed). record: what an
+        enforcement point writes down (accent, solid) — it carries the accent
+        because the record is kept outside the agent, and it is solid because
+        it is traffic and not a decision. bar: ends in a stop instead of a head
+        — the call was blocked. both: a head at each end, for a connector that
+        is a question and its answer rather than a one-way flow."""
         col, sw, dash, m = {"flow": (C["faint"], 1.1, "", "a"),
-                            "grant": (GUARD, 1.25, ' stroke-dasharray="5 3"', "g")}[kind]
+                            "grant": (GUARD, 1.25, ' stroke-dasharray="5 3"', "g"),
+                            "record": (GUARD, 1.25, "", "g")}[kind]
         # The caller gives the card it addresses, and self.links keeps that, so
         # bin/check-figure still sees where the call was aimed. What is drawn
         # stops STOP_GAP short of it: the point of the figure is that the call
@@ -246,6 +256,10 @@ class BA(Fig):
                 drawn[-1] = (x2, y2 - math.copysign(STOP_GAP, y2 - y1))
         d = "M" + " L".join(f"{x:g} {y:g}" for x, y in drawn)
         mk = f' marker-end="url(#{self.key}-{m})"' if head and not bar else ""
+        # The markers are declared orient="auto-start-reverse", so one marker
+        # serves both ends: at the start it turns to point back down the line.
+        if both and head and not bar:
+            mk = f' marker-start="url(#{self.key}-{m})"' + mk
         self.parts.append(f'<path d="{d}" fill="none" stroke="{col}" stroke-width="{sw}"'
                           f'{dash}{mk}/>')
         if bar:
@@ -290,102 +304,163 @@ class BA(Fig):
 
 
 # ── Figure 2: the four boundaries around one agent ───────────────────────────
-# Three columns. The agent sits inside containment, which is drawn as the room
-# it runs in — dashed, because traffic crosses it: what reaches the agent is
-# admitted at the boundary rather than stopped by it. Untrusted content and the
-# supply chain come in from the left; authority leaves to the right, through
-# identity and access, which is the only path to the business systems, so those
-# two connectors carry the accent. Only the four boundaries appear: the paper's
-# Memory section is explicit that memory cuts across all four rather than
-# forming a fifth, so drawing it here would put a fifth thing in a figure whose
-# whole claim is that there are four.
+# Containment is drawn as the room the agent runs in, and it holds two places,
+# not one: the container sandbox the agent executes in, and the egress proxy
+# every call leaves through. Both are dashed, because traffic crosses them.
+# Splitting containment this way is what the drawing is for — the agent's own
+# box has no exit, so the three checks the proxy makes (route, supply chain,
+# identity) are the only way out, and each check is the point where one of the
+# other boundaries is consulted. That is the claim the caption makes: every
+# boundary sits outside the agent.
+#
+# Only the four boundaries carry numerals. The paper's Memory section is
+# explicit that memory cuts across all four rather than forming a fifth, so
+# drawing it here would put a fifth thing in a figure whose whole claim is that
+# there are four. The sandbox and the proxy are places inside containment, not
+# boundaries of their own, so they carry no numeral and no accent.
 #
 # Nothing starts at y=0: a badge is drawn on its card's top-left corner and
 # reaches 8 units above it, and bin/check-figure keeps every mark 6 units clear
 # of the canvas edge.
-LCOL, LW = 10, 200
-CCOL, CW = 246, 228
-RCOL, RW = 510, 200
-TOP, MID = 86, 216
-ROW_H = 52
-AGENT_X, AGENT_W = 262, 196
+ROW_H = 52            # a card carrying one name and one line of gloss
+ZONE_HEAD = 50        # a zone's own name and gloss, before its first card
+
+# The widths are set by the longest gloss each box has to hold, not by taste:
+# at the 736-unit canvas a gloss prints at 7.08 pt in the PDF, a hair over
+# bin/check-figure's 7 pt floor, so the type cannot shrink to fit a narrower
+# column. "Consults agentic supply chain" is the longest run in the drawing and
+# it is what sets the egress proxy, and through it the whole left-hand block.
+CONT_X, CONT_Y, CONT_W, CONT_H = 10, 100, 500, 290
+SBOX_X, ZONE_Y, SBOX_W, ZONE_H = 22, 138, 218, 238
+PROXY_X, PROXY_W = 256, 242
+CARD_X, CARD_W = 268, 218      # the proxy's three checks
+BUS_X, BUS_W = 538, 170
+MIDLINE = 276                  # the agent's row: out of the sandbox, through
+                               # the proxy, on to the business systems
 
 
 def figure_2():
-    f = BA("ba2", W, 372, CAPTION[2], ALT[2])
+    f = BA("ba2", W, 562, CAPTION[2], ALT[2])
 
-    f.box(CCOL, 10, CW, 170, "guardzone", "containment")
-    f.badge(CCOL, 10, BN["Containment"], "containment")
-    f.name(CCOL + PAD, 31, "Containment", "containment.n")
-    f.gloss(CCOL + PAD, 47, "Sandbox, approved egress only", "containment.g")
+    f.node(10, 10, 200, 62, "Inbound requests",
+           ("prompts, events, webhooks", "Content may be untrusted"),
+           "card", tag="inbound")
+    f.node(286, 10, 190, ROW_H, "Identity and access",
+           ("IAM, scoped credentials",), "guard",
+           num=BN["Identity and access"], tag="identity")
 
-    f.node(AGENT_X, TOP, AGENT_W, 66, "Agent",
-           ("untrusted", "holds no secrets"), "agent", tag="agent")
+    f.box(CONT_X, CONT_Y, CONT_W, CONT_H, "guardzone", "containment")
+    f.badge(CONT_X, CONT_Y, BN["Containment"], "containment")
+    f.name(CONT_X + 12, CONT_Y + 21, "Containment", "containment.n")
 
-    f.node(LCOL, TOP, LW, ROW_H, "Untrusted content",
-           ("email, tickets, docs",), "card", tag="untrusted")
-    f.node(LCOL, MID, LW, ROW_H, "Agentic supply chain",
-           ("approved sources only",), "guard",
+    f.box(SBOX_X, ZONE_Y, SBOX_W, ZONE_H, "zone", "sandbox")
+    f.name(SBOX_X + 12, ZONE_Y + 21, "Container sandbox", "sandbox.n")
+    f.gloss(SBOX_X + 12, ZONE_Y + 37, "No secrets, no direct egress", "sandbox.g")
+    f.node(34, 250, 194, ROW_H, "Agent", ("untrusted, no secrets",),
+           "agent", tag="agent")
+
+    f.box(PROXY_X, ZONE_Y, PROXY_W, ZONE_H, "zone", "proxy")
+    f.name(PROXY_X + 12, ZONE_Y + 21, "Egress proxy", "proxy.n")
+    f.gloss(PROXY_X + 12, ZONE_Y + 37, "Outside the container", "proxy.g")
+    f.node(CARD_X, 188, CARD_W, ROW_H, "Network",
+           ("approved egress only",), "card", tag="route")
+    f.node(CARD_X, 250, CARD_W, ROW_H, "Supply chain check",
+           ("consults agentic supply chain",), "card", tag="scheck")
+    f.node(CARD_X, 312, CARD_W, ROW_H, "Identity check",
+           ("IAM lookup, credential swap",), "card", tag="icheck")
+
+    f.node(BUS_X, 250, BUS_W, ROW_H, "Business systems",
+           ("CRM, finance, email",), "card", tag="business")
+    f.node(10, 420, 220, ROW_H, "Agentic supply chain",
+           ("approved sources, build time",), "guard",
            num=BN["Agentic supply chain"], tag="supply")
 
-    f.node(RCOL, TOP, RW, 80, "Identity and access",
-           ("checks policy on every", "request, attaches a", "scoped credential"),
-           "guard", num=BN["Identity and access"], tag="identity")
-    f.node(RCOL, MID, RW, ROW_H, "Business systems",
-           ("CRM, finance, email",), "card", tag="business")
+    # What comes in is traffic, so it is faint and solid. What the proxy asks
+    # of a boundary is a decision, so it is accented and dashed, and it carries
+    # a head at each end: the check asks, the boundary answers.
+    f.link([(150, 72), (150, ZONE_Y)], "flow", tag="inbound-sandbox")
+    f.link([(110, ZONE_Y + ZONE_H), (110, 420)], "flow", tag="supply-sandbox")
+    f.link([(230, 446), (380, 446), (380, ZONE_Y + ZONE_H)], "grant",
+           tag="scheck-supply", both=True)
+    f.link([(380, 62), (380, ZONE_Y)], "grant", tag="icheck-identity", both=True)
+    f.link([(228, MIDLINE), (PROXY_X, MIDLINE)], "grant", tag="agent-proxy")
+    f.link([(PROXY_X + PROXY_W, MIDLINE), (BUS_X, MIDLINE)], "grant",
+           tag="proxy-business")
 
-    # in from the left, out to the right
-    f.link([(LCOL + LW, 112), (AGENT_X, 112)], "flow", tag="untrusted-agent")
-    f.link([(LCOL + LW, 242), (282, 242), (282, TOP + 66)], "flow", tag="supply-agent")
-    f.link([(AGENT_X + AGENT_W, 112), (RCOL, 112)], "grant", tag="agent-identity")
-    f.link([(RCOL + RW / 2, 166), (RCOL + RW / 2, MID)], "grant", tag="identity-business")
+    # The record leaves containment solid and accented: it is traffic, not a
+    # decision, and it is kept where the agent cannot reach it.
+    # Leaving under the proxy, which is what writes it, and clear of the
+    # supply-chain connector's lane. Containment ends at x=510, so a line
+    # further right would start in mid-air rather than on its edge.
+    f.link([(440, CONT_Y + CONT_H), (440, 500)], "record", tag="telemetry")
+    f.gloss(452, 440, "Telemetry", "telemetry.l")
 
-    f.node(LCOL, 310, 700, ROW_H, "Observability",
+    f.node(10, 500, 698, ROW_H, "Observability",
            ("one record per run, outside the agent's reach",), "guard",
            num=BN["Observability"], tag="observability")
 
-    f.set_height(372)
+    f.set_height(562)
     f.write("figure-2")
     return f
 
 
 # ── Figure 2, narrow: the same figure for a phone ────────────────────────────
-# The wide composition's three columns become one. The two things that reach the
-# agent sit side by side above containment and land on its edge, because on a
-# phone an arrow long enough to reach past the room's own label reads as a
-# detour. Identity and access follows containment down the column, so the
-# connector between them is the short hop its own lane allows.
+# The wide composition's two columns become one: the sandbox sits above the
+# proxy inside containment, which is the order the call travels anyway. What
+# the phone gives up is where the other three boundaries attach. On the wide
+# drawing each one meets the proxy check that consults it; here they land on
+# containment's own edge, because an arrow long enough to reach past the room's
+# label and its first zone reads as a detour rather than a connection. The
+# telemetry arrow goes with them: observability sits below the business
+# systems, so a line from containment to it would have to cross the cards in
+# between. The record's claim is in the bar's own words and in the alt text.
 def figure_2_narrow():
-    f = BA("ba2n", NW, 560, CAPTION[2], ALT[2], narrow=True)
+    f = BA("ba2n", NW, 800, CAPTION[2], ALT[2], narrow=True)
 
-    f.node(10, 10, 164, 66, "Untrusted content", ("email, tickets",),
-           "card", tag="untrusted")
-    f.node(186, 10, 164, 66, ["Agentic supply", "chain"], ("approved sources",),
-           "guard", num=BN["Agentic supply chain"], tag="supply")
+    f.node(10, 10, 340, 62, "Inbound requests",
+           ("prompts, events, webhooks", "Content may be untrusted"),
+           "card", tag="inbound")
 
-    f.box(10, 108, 340, 150, "guardzone", "containment")
-    f.badge(10, 108, BN["Containment"], "containment")
-    f.name(20, 129, "Containment", "containment.n")
-    f.gloss(20, 145, "Sandbox, approved egress", "containment.g")
-    f.node(26, 166, 308, 76, "Agent", ("untrusted", "holds no secrets"),
+    f.box(10, 100, 340, 420, "guardzone", "containment")
+    f.badge(10, 100, BN["Containment"], "containment")
+    f.name(22, 121, "Containment", "containment.n")
+
+    f.box(22, 138, 316, 114, "zone", "sandbox")
+    f.name(34, 159, "Container sandbox", "sandbox.n")
+    f.gloss(34, 175, "No secrets, no direct egress", "sandbox.g")
+    f.node(34, 188, 292, ROW_H, "Agent", ("untrusted, no secrets",),
            "agent", tag="agent")
 
-    f.node(10, 298, 340, 66, "Identity and access",
-           ("checks policy on every request", "attaches a scoped credential"),
-           "guard", num=BN["Identity and access"], tag="identity")
-    f.node(10, 396, 340, 52, "Business systems", ("CRM, finance, email",),
-           "card", tag="business")
+    f.box(22, 268, 316, 238, "zone", "proxy")
+    f.name(34, 289, "Egress proxy", "proxy.n")
+    f.gloss(34, 305, "Outside the container", "proxy.g")
+    f.node(34, 318, 292, ROW_H, "Network", ("approved egress only",),
+           "card", tag="route")
+    f.node(34, 380, 292, ROW_H, "Supply chain check",
+           ("consults agentic supply chain",), "card", tag="scheck")
+    f.node(34, 442, 292, ROW_H, "Identity check",
+           ("IAM lookup, credential swap",), "card", tag="icheck")
 
-    f.link([(92, 76), (92, 108)], "flow", tag="untrusted-containment")
-    f.link([(268, 76), (268, 108)], "flow", tag="supply-containment")
-    f.link([(320, 258), (320, 298)], "grant", tag="containment-identity")
-    f.link([(180, 364), (180, 396)], "grant", tag="identity-business")
+    f.node(10, 548, 164, 66, "Identity and access",
+           ("scoped credentials",), "guard",
+           num=BN["Identity and access"], tag="identity")
+    f.node(204, 548, 154, 66, ["Agentic supply", "chain"],
+           ("approved sources",), "guard",
+           num=BN["Agentic supply chain"], tag="supply")
+    f.node(10, 642, 340, ROW_H, "Business systems",
+           ("CRM, finance, email",), "card", tag="business")
 
-    f.node(10, 480, 340, 66, "Observability",
+    f.link([(180, 72), (180, 100)], "flow", tag="inbound-containment")
+    f.link([(180, 240), (180, 268)], "grant", tag="agent-proxy")
+    f.link([(185, 506), (185, 642)], "grant", tag="proxy-business")
+    f.link([(92, 548), (92, 520)], "grant", tag="identity-containment", both=True)
+    f.link([(281, 548), (281, 520)], "flow", tag="supply-containment")
+
+    f.node(10, 722, 340, 66, "Observability",
            ("one record per run, outside", "the agent's reach"),
            "guard", num=BN["Observability"], tag="observability")
 
-    f.set_height(560)
+    f.set_height(800)
     f.write("figure-2-narrow")
     return f
 
