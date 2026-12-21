@@ -1,26 +1,38 @@
-{{/* The three levels of autonomy, one at a time. The paper's point is that
-     the four boundaries stay the same at every level and what changes is who
-     decides the next step, so each level is the paper's own drawing of the
-     factory at that level, under one sentence saying who decides what
-     happens next.
+{{/* A reference architecture's levels, one at a time. Both
+     papers make the same point — the boundaries stay the same at every level
+     and what changes is who decides the next step — so each level is one
+     sentence saying who decides, and, where the paper draws one, that level's
+     own figure.
 
-     Above the levels, three steps that climb from left to right, one per
-     level, lowest first. With static/js/tabs.js they are the level tabs and
-     one level shows at a time. Without the script (and in print) the steps
-     stay hidden and the three levels show stacked, each under its own
-     heading.
+     Above the levels, one step per level, each higher than the one before, so
+     the row climbs from left to right. With static/js/tabs.js they are the
+     level tabs and one level shows at a time. Without the script (and in
+     print) the steps stay hidden and the levels show stacked, each under its
+     own heading.
 
-     Data: software-factory/levels.yaml, passed in as the context. The
-     drawings are the paper's figures (partial sf-figure.html). All of this
-     section's CSS is in the <style> below, scoped to .mx. */}}
-{{- $levels := . }}
+     Context: dict "levels" (the paper's levels.yaml list), "prefix" (its
+     dataPrefix, for the figures), "source" (the yaml's path, for errors) and
+     "label" (the page's own levels heading, which names the tab row for a
+     screen reader: the two papers call their levels different things).
+     Each level's number is its own `n`: the software factory counts from 1
+     and secure business agents from 0, so the index is never the level. A
+     level with no `figure` shows its `challenge` instead, which is what a
+     paper that draws no per-level figure has to say about it. The step
+     geometry is written from the level count, so three and four both climb.
+     All of this section's CSS is in the <style> below, scoped to .mx. */}}
+{{- $levels := .levels }}
+{{- $prefix := .prefix }}
+{{- $src := .source }}
+{{- $label := .label }}
+{{- if not $label }}{{ errorf "%s: ra-levels needs a label — the page's levels heading" $src }}{{ end }}
+{{- $count := len $levels }}
 <style>
-  /* Three levels of autonomy. Scoped to .mx. */
+  /* The levels band. Scoped to .mx. */
   .mx { margin-top:10px; }
-  /* The steps: three blocks on one baseline, each 24px higher than the one
+  /* The steps: one block per level on one baseline, each 24px higher than the one
      before, so the row climbs to the right. The selected step is filled
      with the accent and its words take the paper colour. */
-  .mx-steps { display:grid; grid-template-columns:repeat(3,minmax(0,1fr));
+  .mx-steps { display:grid; grid-template-columns:repeat({{ $count }},minmax(0,1fr));
     border-bottom:1px solid var(--faint); margin-bottom:26px; }
   .mx-steps[hidden] { display:none; }
   .mx .mx-hint { display:none; margin:0 0 10px; font-family:var(--head);
@@ -31,8 +43,9 @@
     display:flex; flex-direction:column; gap:3px;
     padding:10px 12px 16px; background:var(--wash); color:var(--soft);
     border:0; border-top:2px solid var(--faint); border-radius:0; }
-  .mx-step:nth-child(1) { margin-top:48px; }
-  .mx-step:nth-child(2) { margin-top:24px; }
+  {{- range $i := seq 1 (sub $count 1) }}
+  .mx-step:nth-child({{ $i }}) { margin-top:{{ mul (sub $count $i) 24 }}px; }
+  {{- end }}
   .mx-step + .mx-step { border-left:1px solid var(--faint); }
   .mx-step .n { font-family:var(--mono); font-size:12px; line-height:1.4;
     letter-spacing:.02em; }
@@ -60,8 +73,9 @@
      word fits a third of a 320px screen. */
   @media (max-width:479px) {
     .mx-step { padding:8px 8px 12px; }
-    .mx-step:nth-child(1) { margin-top:36px; }
-    .mx-step:nth-child(2) { margin-top:18px; }
+    {{- range $i := seq 1 (sub $count 1) }}
+    .mx-step:nth-child({{ $i }}) { margin-top:{{ mul (sub $count $i) 18 }}px; }
+    {{- end }}
     .mx-step .nm { font-family:var(--head); font-size:12.5px; letter-spacing:0;
       text-transform:none; hyphens:auto; }
   }
@@ -90,6 +104,14 @@
   .mx.is-tabbed .lvp h3 { position:absolute; width:1px; height:1px; padding:0;
     margin:-1px; overflow:hidden; clip:rect(0,0,0,0); white-space:nowrap; border:0; }
   .mx .lead { font-size:19px; line-height:1.5; color:var(--ink); margin:0 0 18px; }
+  /* A paper that draws no per-level figure says instead what the level makes
+     hard, which is the row its own table carries. The label is the title
+     block's cell label, so the line reads as a field and not as more prose. */
+  .mx .chal { max-width:680px; margin:0; font-size:17px; line-height:1.6;
+    color:var(--soft); }
+  .mx .chal .k { display:block; margin-bottom:3px; font-family:var(--labelfont);
+    font-weight:500; font-size:11.5px; line-height:1.4; letter-spacing:.08em;
+    text-transform:uppercase; color:var(--faint); }
   /* Print shows every level, as without the script. */
   @media print {
     .mx-steps, .mx.is-tabbed .mx-hint { display:none; }
@@ -101,17 +123,23 @@
 </style>
 <div class="mx" data-tabs>
   <p class="mx-hint" id="levels-hint">Select a level.</p>
-  <div class="mx-steps" data-tablist aria-label="Levels of autonomy" aria-describedby="levels-hint" hidden>
-  {{- range $i, $l := $levels }}{{ $n := add $i 1 }}
+  <div class="mx-steps" data-tablist aria-label="{{ $label }}" aria-describedby="levels-hint" hidden>
+  {{- range $i, $l := $levels }}{{ $n := cond (isset $l "n") $l.n (add $i 1) }}
     <button type="button" class="mx-step" id="lv-tab-{{ $n }}" data-tab aria-controls="level-{{ $n }}"><span class="n">Level {{ $n }}</span><span class="nm">{{ $l.name }}</span></button>
   {{- end }}
   </div>
-  {{- range $i, $l := $levels }}{{ $n := add $i 1 }}
-  {{- if not (and $l.name $l.lead $l.figure $l.caption) }}{{ errorf "software-factory/levels.yaml: level %d needs name, lead, figure and caption" $n }}{{ end }}
+  {{- range $i, $l := $levels }}{{ $n := cond (isset $l "n") $l.n (add $i 1) }}
+  {{- if not (and $l.name $l.lead) }}{{ errorf "%s: level %d needs name and lead" $src $n }}{{ end }}
+  {{- if and $l.figure (not $l.caption) }}{{ errorf "%s: level %d has a figure and no caption" $src $n }}{{ end }}
+  {{- if and (not $l.figure) (not $l.challenge) }}{{ errorf "%s: level %d needs a figure or a challenge — with neither the level is a heading and one line" $src $n }}{{ end }}
   <section class="lvp" id="level-{{ $n }}" aria-labelledby="level-{{ $n }}-h">
     <h3 id="level-{{ $n }}-h"><span class="n">Level {{ $n }}</span> {{ $l.name }}</h3>
     <p class="lead">{{ $l.lead }}</p>
-    {{ partial "sf-figure.html" (dict "n" $l.figure "caption" $l.caption) }}
+    {{- if $l.figure }}
+    {{ partial "ra-figure.html" (dict "prefix" $prefix "n" $l.figure "caption" $l.caption "number" (cond (isset $ "number") $.number true)) }}
+    {{- else }}
+    <p class="chal"><span class="k">New security challenge</span> {{ $l.challenge }}</p>
+    {{- end }}
   </section>
   {{- end }}
 </div>

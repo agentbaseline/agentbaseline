@@ -15,6 +15,7 @@ import argparse, base64, importlib.util, pathlib, re, subprocess, sys
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import controls_source
+from papers import PAPERS
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 
@@ -29,13 +30,16 @@ ROOT = pathlib.Path(__file__).resolve().parents[1]
 # wrote social-card-34.png while the og:image pointed at social-card-35.png.
 N_CONTROLS = controls_source.catalogue_size()
 
-# `--paper software-factory` writes the second paper's card instead. Same sheet,
-# same faces, same marks; the paper's name, its title block and its four
+# `--paper <name>` writes that reference architecture's card instead. Same
+# sheet, same faces, same marks; the paper's name, its title block and its
 # boundaries in place of the wordmark and the tenets, with Agent Baseline named
-# first as what it applies. Nothing about the baseline's card changes.
+# first as what it applies. Nothing about the baseline's card changes. The
+# choices are the series, read from papers.py, so a paper added there can have
+# a card without a second list to keep in step.
+REFARCHS = sorted(n for n in PAPERS if n != "whitepaper")
 ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-ap.add_argument("--paper", choices=["software-factory"],
-                help="write the second paper's card instead of the baseline's")
+ap.add_argument("--paper", choices=REFARCHS,
+                help="write a reference architecture's card instead of the baseline's")
 PAPER_ARG = ap.parse_args().paper
 
 def face(family, style, weight, fname):
@@ -90,12 +94,33 @@ card = f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630" width=
     fill="{FAINT}">agentbaseline.org &#183; v1.0-draft</text>
 </svg>'''
 
-if PAPER_ARG == "software-factory":
-    src = (ROOT / "software-factory" / "software-factory.md").read_text(encoding="utf-8")
+if PAPER_ARG:
+    paper = PAPERS[PAPER_ARG]
+    src = paper["src"].read_text(encoding="utf-8")
     m = re.search(r"^Version (\S+), ([A-Z][a-z]+) (\d{1,2}), (\d{4})$", src, re.M)
     if not m:
-        sys.exit("software-factory.md: no \"Version N, Month D, YYYY\" line to put on the card")
+        sys.exit(f"{paper['src'].name}: no \"Version N, Month D, YYYY\" line to put on the card")
     SF_VERSION, SF_DATE = m.group(1), f"{m.group(3)} {m.group(2)} {m.group(4)}"
+    # The card's two big lines are the paper's own title, split at its colon,
+    # and its kicker is the page's — the same words the PDF's cover prints, for
+    # the same reason: three places saying it is three places to get it wrong.
+    t = re.search(r"^# (.+)$", src, re.M)
+    if not t:
+        sys.exit(f"{paper['src'].name}: no \"# Title\" line to put on the card")
+    SF_NAME, _, SF_KIND = t.group(1).partition(": ")
+    if not SF_KIND:
+        sys.exit(f"{paper['src'].name}: the title needs a colon — the card sets the paper's "
+                 f"name and what it is on two lines. Got {t.group(1)!r}.")
+    page = paper["page"].read_text(encoding="utf-8").split("---")[1]
+    k = re.search(r"^kicker:[ \t]*(.+?)[ \t]*$", page, re.M)
+    if not k:
+        sys.exit(f"{paper['page'].name}: no `kicker` in the front matter; the card prints it.")
+    SF_KICKER = k.group(1).strip().strip('"\'')
+    # The card sets "AGENT BASELINE" in the accent and the rest in the soft
+    # grey, so the kicker has to open with those two words.
+    if not SF_KICKER.startswith("Agent Baseline"):
+        sys.exit(f"{paper['page'].name}: `kicker` must start with \"Agent Baseline\" — the card "
+                 f"sets those two words in the accent. Got {SF_KICKER!r}.")
     LABEL = "'Chakra Petch','Avenir Next',sans-serif"
     def cell(x, label, value):
         return (f'<text x="{x}" y="456" font-family="{LABEL}" font-size="13" font-weight="500" '
@@ -104,7 +129,7 @@ if PAPER_ARG == "software-factory":
     # The four boundaries in the paper's order, read by the parser that numbers the
     # figures' badges, so a reorder of the paper renumbers the card with them.
     _spec = importlib.util.spec_from_file_location(
-        "build_figures", ROOT / "software-factory" / "figures" / "build-figures.py")
+        "build_figures", paper["src"].parent / "figures" / "build-figures.py")
     _figures = importlib.util.module_from_spec(_spec)
     _spec.loader.exec_module(_figures)
     marks = ""
@@ -122,11 +147,11 @@ if PAPER_ARG == "software-factory":
     <path d="M40 74 v-34 h34 M1126 40 h34 v34 M40 556 v34 h34 M1126 590 h34 v-34"/>
   </g>
   <text x="80" y="128" font-family="{LABEL}" font-size="17" font-weight="500"
-    letter-spacing="2.4" fill="{SOFT}"><tspan fill="{ACCENT}">AGENT BASELINE</tspan>, APPLIED TO THE SOFTWARE FACTORY</text>
+    letter-spacing="2.4" fill="{SOFT}"><tspan fill="{ACCENT}">AGENT BASELINE</tspan>{SF_KICKER[len("Agent Baseline"):].upper()}</text>
   <text x="80" y="244" font-family="{HEAD}" font-size="72" font-weight="600"
-    letter-spacing="-1.4" fill="{INK}">The Secure Software Factory</text>
+    letter-spacing="-1.4" fill="{INK}">{SF_NAME}</text>
   <text x="80" y="326" font-family="{HEAD}" font-size="72" font-weight="600"
-    letter-spacing="-1.4" fill="{SOFT}">A Reference Architecture</text>
+    letter-spacing="-1.4" fill="{SOFT}">{SF_KIND}</text>
   <line x1="80" y1="420" x2="1120" y2="420" stroke="{BASE}" stroke-width="1"/>
   {cell(80, "BUILDS ON", "Agent Baseline")}
   <line x1="390" y1="420" x2="390" y2="506" stroke="{BASE}" stroke-width="1"/>
@@ -147,7 +172,7 @@ chrome = "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
 # preview already fetched. The plain name stays because previews posted before
 # this resolve it, and a correct card at the old URL beats a 404.
 out = ROOT / "static" / ("social-card.png" if PAPER_ARG is None
-                         else f"social-card-software-factory-v{SF_VERSION}.png")
+                         else f"social-card-{PAPER_ARG}-v{SF_VERSION}.png")
 out.parent.mkdir(exist_ok=True)
 if not pathlib.Path(chrome).exists():
     tmp.unlink(missing_ok=True)

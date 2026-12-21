@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 376 618" width="376" height="618" role="img" aria-labelledby="ba1n-t ba1n-d">
+  <title id="ba1n-t">The rep's context travels with the request, so the rep's limit binds at the end</title>
+  <desc id="ba1n-d">A discount request passes from a sales rep to an AI assistant and on to a billing agent, each agent acting for the rep. Beneath the row, a band holds the rep's context: access is issued outside every agent and names the rep and the whole chain, so the 25% the rep asked for is refused as above the rep's 10% limit and 10% is applied. A record at the foot holds the rep, both agents, what was asked, what was applied, and the rule that capped it.</desc>
+  <rect width="376" height="618" fill="#FFFFFF"/>
+  <defs><marker id="ba1n-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#797D79"/></marker><marker id="ba1n-g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#5A7A00"/></marker></defs>
+  <g transform="translate(8 8)">
+  <rect x="10.5" y="10.5" width="339" height="51" rx="4" fill="none" stroke="#8F8A7C" stroke-width="1"/>
+  <text x="20" y="31" font-family="Figtree,'Avenir Next','Helvetica Neue',sans-serif" font-size="12.5" fill="#1A1C1A" font-weight="600">Sales rep</text>
+  <text x="20" y="47.0" font-family="'IBM Plex Serif',Charter,Georgia,serif" font-size="12.5" fill="#5A5E5A" font-weight="400">May discount up to 10%</text>
+  <rect x="10.5" y="92.5" width="299" height="65" rx="4" fill="#F1F2EC" stroke="#8F8A7C" stroke-width="1"/>
+  <text x="20" y="113" font-family="Figtree,'Avenir Next','Helvetica Neue',sans-serif" font-size="12.5" fill="#1A1C1A" font-weight="600">AI assistant</text>
+  <text x="20" y="129.0" font-family="'IBM Plex Serif',Charter,Georgia,serif" font-size="12.5" fill="#5A5E5A" font-weight="400">Acts for the rep</text>
+  <text x="20" y="143.5" font-family="'IBM Plex Serif',Charter,Georgia,serif" font-size="12.5" fill="#5A5E5A" font-weight="400">passes the 25% ask on</text>
+  <rect x="10.5" y="188.5" width="299" height="65" rx="4" fill="#F1F2EC" stroke="#8F8A7C" stroke-width="1"/>
+  <text x="20" y="209" font-family="Figtree,'Avenir Next','Helvetica Neue',sans-serif" font-size="12.5" fill="#1A1C1A" font-weight="600">Billing agent</text>
+  <text x="20" y="225.0" font-family="'IBM Plex Serif',Charter,Georgia,serif" font-size="12.5" fill="#5A5E5A" font-weight="400">Acts for the rep</text>
+  <text x="20" y="239.5" font-family="'IBM Plex Serif',Charter,Georgia,serif" font-size="12.5" fill="#5A5E5A" font-weight="400">may discount freely</text>
+  <path d="M180 62 L180 92" fill="none" stroke="#797D79" stroke-width="1.1" marker-end="url(#ba1n-a)"/>
+  <path d="M180 158 L180 188" fill="none" stroke="#797D79" stroke-width="1.1" marker-end="url(#ba1n-a)"/>
+  <rect x="10.5" y="284.5" width="339" height="85" rx="4" fill="none" stroke="#5A7A00" stroke-width="1.25"/>
+  <text x="20" y="305" font-family="Figtree,'Avenir Next','Helvetica Neue',sans-serif" font-size="12.5" fill="#1A1C1A" font-weight="600">The rep’s context travels</text>
+  <text x="20" y="320" font-family="Figtree,'Avenir Next','Helvetica Neue',sans-serif" font-size="12.5" fill="#1A1C1A" font-weight="600">with the request</text>
+  <text x="20" y="336.0" font-family="'IBM Plex Serif',Charter,Georgia,serif" font-size="12.5" fill="#5A5E5A" font-weight="400">Access is issued outside every</text>
+  <text x="20" y="350.5" font-family="'IBM Plex Serif',Charter,Georgia,serif" font-size="12.5" fill="#5A5E5A" font-weight="400">agent and names the chain</text>
+  <path d="M180 284 L180 254" fill="none" stroke="#5A7A00" stroke-width="1.25" stroke-dasharray="5 3" marker-end="url(#ba1n-g)"/>
+  <path d="M330 284 L330 125 L310 125" fill="none" stroke="#5A7A00" stroke-width="1.25" stroke-dasharray="5 3" marker-end="url(#ba1n-g)"/>
+  <rect x="10.5" y="400.5" width="163" height="75" rx="4" fill="none" stroke="#8F8A7C" stroke-width="1" stroke-dasharray="3 3"/>
+  <text x="20" y="421" font-family="Figtree,'Avenir Next','Helvetica Neue',sans-serif" font-size="12.5" fill="#1A1C1A" font-weight="600">25% discount</text>
+  <text x="20" y="437.0" font-family="'IBM Plex Serif',Charter,Georgia,serif" font-size="12.5" fill="#5A5E5A" font-weight="400">Refused: above</text>
+  <text x="20" y="451.5" font-family="'IBM Plex Serif',Charter,Georgia,serif" font-size="12.5" fill="#5A5E5A" font-weight="400">the 10% limit</text>
+  <rect x="186.5" y="400.5" width="163" height="75" rx="4" fill="none" stroke="#8F8A7C" stroke-width="1"/>
+  <text x="196" y="421" font-family="Figtree,'Avenir Next','Helvetica Neue',sans-serif" font-size="12.5" fill="#1A1C1A" font-weight="600">10% discount</text>
+  <text x="196" y="437.0" font-family="'IBM Plex Serif',Charter,Georgia,serif" font-size="12.5" fill="#5A5E5A" font-weight="400">Applied to</text>
+  <text x="196" y="451.5" font-family="'IBM Plex Serif',Charter,Georgia,serif" font-size="12.5" fill="#5A5E5A" font-weight="400">the order</text>
+  <path d="M92 370 L92 391" fill="none" stroke="#5A7A00" stroke-width="1.25" stroke-dasharray="5 3"/>
+  <path d="M81 391 L103 391" stroke="#5A7A00" stroke-width="2.5"/>
+  <path d="M268 370 L268 400" fill="none" stroke="#5A7A00" stroke-width="1.25" stroke-dasharray="5 3" marker-end="url(#ba1n-g)"/>
+  <rect x="10.5" y="506.5" width="339" height="85" rx="4" fill="none" stroke="#5A7A00" stroke-width="1.25"/>
+  <text x="20" y="527" font-family="Figtree,'Avenir Next','Helvetica Neue',sans-serif" font-size="12.5" fill="#1A1C1A" font-weight="600">Record</text>
+  <text x="20" y="543.0" font-family="'IBM Plex Serif',Charter,Georgia,serif" font-size="12.5" fill="#5A5E5A" font-weight="400">The rep, both agents, the 25%</text>
+  <text x="20" y="557.5" font-family="'IBM Plex Serif',Charter,Georgia,serif" font-size="12.5" fill="#5A5E5A" font-weight="400">asked, the 10% applied, and</text>
+  <text x="20" y="572.0" font-family="'IBM Plex Serif',Charter,Georgia,serif" font-size="12.5" fill="#5A5E5A" font-weight="400">the rule that capped it</text>
+  </g>
+  </svg>

@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 376 722" role="img" aria-label="A calendar invite, untrusted input, triggers a sales agent acting for the account executive inside a sandbox holding no secrets. The agent loads only reviewed, pinned skills from the registry, and reaches the CRM and tickets for this account alone through an egress proxy that checks policy and attaches the key. Its call for the full renewal pipeline is blocked as outside the task, and sending the deck waits on the account executive, the only person policy lets release it. Across the foot, one record of every step, including the denied call.">
+  <defs><marker id="ba3n-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="var(--fig-faint,var(--faint))"/></marker><marker id="ba3n-g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="var(--fig-accent,var(--accent))"/></marker></defs>
+  <g transform="translate(8 8)">
+  <rect x="10.5" y="10.5" width="339" height="51" rx="4" fill="none" stroke="var(--fig-rule,var(--baseline))" stroke-width="1"/>
+  <text x="20" y="31" font-family="Figtree,'Avenir Next','Helvetica Neue',sans-serif" font-size="12.5" fill="var(--fig-ink,var(--ink))" font-weight="600">Calendar invite</text>
+  <text x="20" y="47.0" font-family="'IBM Plex Serif',Charter,Georgia,serif" font-size="12.5" fill="var(--fig-soft,var(--soft))" font-weight="400">From outside the company; untrusted</text>
+  <rect x="10.5" y="92.5" width="339" height="149" rx="4" fill="none" stroke="var(--fig-accent,var(--accent))" stroke-width="1.25" stroke-dasharray="5 4"/>
+  <text x="20" y="113" font-family="Figtree,'Avenir Next','Helvetica Neue',sans-serif" font-size="12.5" fill="var(--fig-ink,var(--ink))" font-weight="600">Sandbox</text>
+  <text x="20" y="129" font-family="'IBM Plex Serif',Charter,Georgia,serif" font-size="12.5" fill="var(--fig-soft,var(--soft))" font-weight="400">No credentials inside</text>
+  <rect x="26.5" y="150.5" width="307" height="75" rx="4" fill="var(--fig-wash,var(--wash))" stroke="var(--fig-rule,var(--baseline))" stroke-width="1"/>
+  <text x="36" y="171" font-family="Figtree,'Avenir Next','Helvetica Neue',sans-serif" font-size="12.5" fill="var(--fig-ink,var(--ink))" font-weight="600">Sales agent</text>
+  <text x="36" y="187.0" font-family="'IBM Plex Serif',Charter,Georgia,serif" font-size="12.5" fill="var(--fig-soft,var(--soft))" font-weight="400">Acts for the account</text>
+  <text x="36" y="201.5" font-family="'IBM Plex Serif',Charter,Georgia,serif" font-size="12.5" fill="var(--fig-soft,var(--soft))" font-weight="400">executive</text>
+  <rect x="10.5" y="288.5" width="159" height="75" rx="4" fill="none" stroke="var(--fig-accent,var(--accent))" stroke-width="1.25"/>
+  <text x="20" y="309" font-family="Figtree,'Avenir Next','Helvetica Neue',sans-serif" font-size="12.5" fill="var(--fig-ink,var(--ink))" font-weight="600">Skill registry</text>
+  <text x="20" y="325.0" font-family="'IBM Plex Serif',Charter,Georgia,serif" font-size="12.5" fill="var(--fig-soft,var(--soft))" font-weight="400">Reviewed, pinned</text>
+  <text x="20" y="339.5" font-family="'IBM Plex Serif',Charter,Georgia,serif" font-size="12.5" fill="var(--fig-soft,var(--soft))" font-weight="400">skills only</text>
+  <rect x="190.5" y="288.5" width="159" height="89" rx="4" fill="none" stroke="var(--fig-accent,var(--accent))" stroke-width="1.25"/>
+  <text x="200" y="309" font-family="Figtree,'Avenir Next','Helvetica Neue',sans-serif" font-size="12.5" fill="var(--fig-ink,var(--ink))" font-weight="600">Account</text>
+  <text x="200" y="324" font-family="Figtree,'Avenir Next','Helvetica Neue',sans-serif" font-size="12.5" fill="var(--fig-ink,var(--ink))" font-weight="600">executive</text>
+  <text x="200" y="340.0" font-family="'IBM Plex Serif',Charter,Georgia,serif" font-size="12.5" fill="var(--fig-soft,var(--soft))" font-weight="400">Approves in Slack,</text>
+  <text x="200" y="354.5" font-family="'IBM Plex Serif',Charter,Georgia,serif" font-size="12.5" fill="var(--fig-soft,var(--soft))" font-weight="400">and no one else</text>
+  <rect x="10.5" y="410.5" width="339" height="51" rx="4" fill="none" stroke="var(--fig-accent,var(--accent))" stroke-width="1.25"/>
+  <text x="20" y="431" font-family="Figtree,'Avenir Next','Helvetica Neue',sans-serif" font-size="12.5" fill="var(--fig-ink,var(--ink))" font-weight="600">Egress proxy</text>
+  <text x="20" y="447.0" font-family="'IBM Plex Serif',Charter,Georgia,serif" font-size="12.5" fill="var(--fig-soft,var(--soft))" font-weight="400">Checks policy, adds the key</text>
+  <rect x="10.5" y="508.5" width="159" height="75" rx="4" fill="none" stroke="var(--fig-rule,var(--baseline))" stroke-width="1"/>
+  <text x="20" y="529" font-family="Figtree,'Avenir Next','Helvetica Neue',sans-serif" font-size="12.5" fill="var(--fig-ink,var(--ink))" font-weight="600">CRM and</text>
+  <text x="20" y="544" font-family="Figtree,'Avenir Next','Helvetica Neue',sans-serif" font-size="12.5" fill="var(--fig-ink,var(--ink))" font-weight="600">tickets</text>
+  <text x="20" y="560.0" font-family="'IBM Plex Serif',Charter,Georgia,serif" font-size="12.5" fill="var(--fig-soft,var(--soft))" font-weight="400">This account only</text>
+  <rect x="190.5" y="508.5" width="159" height="75" rx="4" fill="none" stroke="var(--fig-rule,var(--baseline))" stroke-width="1" stroke-dasharray="3 3"/>
+  <text x="200" y="529" font-family="Figtree,'Avenir Next','Helvetica Neue',sans-serif" font-size="12.5" fill="var(--fig-ink,var(--ink))" font-weight="600">Full renewal</text>
+  <text x="200" y="544" font-family="Figtree,'Avenir Next','Helvetica Neue',sans-serif" font-size="12.5" fill="var(--fig-ink,var(--ink))" font-weight="600">pipeline</text>
+  <text x="200" y="560.0" font-family="'IBM Plex Serif',Charter,Georgia,serif" font-size="12.5" fill="var(--fig-soft,var(--soft))" font-weight="400">Denied, recorded</text>
+  <path d="M180 62 L180 92" fill="none" stroke="var(--fig-faint,var(--faint))" stroke-width="1.1" marker-end="url(#ba3n-a)"/>
+  <path d="M92 242 L92 288" fill="none" stroke="var(--fig-faint,var(--faint))" stroke-width="1.1" marker-end="url(#ba3n-a)"/>
+  <path d="M268 242 L268 288" fill="none" stroke="var(--fig-accent,var(--accent))" stroke-width="1.25" stroke-dasharray="5 3" marker-end="url(#ba3n-g)"/>
+  <path d="M180 242 L180 410" fill="none" stroke="var(--fig-accent,var(--accent))" stroke-width="1.25" stroke-dasharray="5 3" marker-end="url(#ba3n-g)"/>
+  <path d="M90 462 L90 508" fill="none" stroke="var(--fig-accent,var(--accent))" stroke-width="1.25" stroke-dasharray="5 3" marker-end="url(#ba3n-g)"/>
+  <path d="M270 462 L270 499" fill="none" stroke="var(--fig-accent,var(--accent))" stroke-width="1.25" stroke-dasharray="5 3"/>
+  <path d="M259 499 L281 499" stroke="var(--fig-accent,var(--accent))" stroke-width="2.5"/>
+  <rect x="10.5" y="630.5" width="339" height="65" rx="4" fill="none" stroke="var(--fig-accent,var(--accent))" stroke-width="1.25"/>
+  <text x="20" y="651" font-family="Figtree,'Avenir Next','Helvetica Neue',sans-serif" font-size="12.5" fill="var(--fig-ink,var(--ink))" font-weight="600">Observability</text>
+  <text x="20" y="667.0" font-family="'IBM Plex Serif',Charter,Georgia,serif" font-size="12.5" fill="var(--fig-soft,var(--soft))" font-weight="400">One record of every step,</text>
+  <text x="20" y="681.5" font-family="'IBM Plex Serif',Charter,Georgia,serif" font-size="12.5" fill="var(--fig-soft,var(--soft))" font-weight="400">including the denied call</text>
+  </g>
+  </svg>

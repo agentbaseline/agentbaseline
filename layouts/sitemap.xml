@@ -44,9 +44,11 @@
     <loc>{{ "whitepaper.pdf" | absURL }}</loc>
   </url>
   {{- end }}
-  {{- with site.Params.softwareFactory }}{{ if fileExists (printf "static/%s" .pdf) }}
+  {{- range site.Params.refarchs.order }}
+  {{- with index site.Params . }}{{ if fileExists (printf "static/%s" .pdf) }}
   <url>
     <loc>{{ .pdf | absURL }}</loc>
   </url>
   {{- end }}{{ end }}
+  {{- end }}
 </urlset>

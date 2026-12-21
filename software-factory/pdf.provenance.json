@@ -10,10 +10,11 @@
     "pandoc": "pandoc 3.10.1"
   },
   "inputs": {
-    "bin/build-pdf": "ee69520654e93b95d66a02a56bd6e662c9f00a5b40e8c78912e5339e35ab885c",
-    "bin/papers.py": "ac0594f45c4810fabe6d7b840ce8b5916a88d4da68e8e609f0d444bd9404ed1c",
+    "bin/build-pdf": "ffba161fc09a2458a9ab1b91ccc8e9a8fcedee77659a4bbba7e906a9cf9ca83b",
+    "bin/papers.py": "4e4666fa2eabd31f00747ee914cc28a1ce4d767cb7cc529827647868b44c06a2",
     "bin/print-page.mjs": "119d3f84951a91d113b1b9bc1d22114ab339dbcee5c1f3a025e2c2d51babd47d",
     "bin/vendor/paged.polyfill.js": "f59f361802416c770d549a647958649af2cf6601999924bc00e4f507dad5269f",
+    "content/reference-architecture/software-factory.md": "2664d55b88c762ee576bb6c57b81c7d2b3e72f6c617d4f1457a750f98241525a",
     "software-factory/contributors.yaml": "56e901447fd70be77c7682de596b84e0a17f62b1b1eed3ea988e2068ae9eb488",
     "software-factory/figures/figure-1.svg": "ed8183c3d93aa171393f01b0425f0e2eb562466189af624b9f238b9fcde2347c",
     "software-factory/figures/figure-2.svg": "7fd60d2d492e51ac89ec90940bdc593229ee78db499041842ffb965a64f33def",

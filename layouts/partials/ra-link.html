@@ -8,18 +8,25 @@
      accent plate with the paper's ink knocked out of it, the label face and
      tracking unchanged, an arrow to say it goes somewhere.
 
-     Until params.softwareFactory.launchUntil (sf-new.html) the plate is
-     filled and leads with "New", divided from the name by a hairline, as a
+     While any paper in the series is still launching (ra-new.html) the plate
+     is filled and leads with "New", divided from the name by a hairline, as a
      title block divides its cells: the launch pill, folded in, so the bar
      never carries two links to one page. After it the button stays and goes
      quiet: an ink outline on the paper, filled only under the pointer.
 
-     On the paper's own page it ends the crumb, as the current page, with no
-     plate and no tag: the reader is already there. */ -}}
-{{- with site.Params.softwareFactory -}}
+     It leads to the index of the series, and is named as the index is: the
+     plural, because it is a series. On the index, and on any paper in it, it
+     ends the crumb as the current section, with no plate and no tag: the
+     reader is already there. Only the index itself is aria-current="page" — a
+     paper's page is not the index, and saying so sends a screen reader to the
+     wrong place. From a paper the crumb still goes up to the index, which is
+     what a crumb is for. */ -}}
+{{- with site.Params.refarchs -}}
 {{- $href := "/reference-architecture" -}}
-{{- $here := eq (strings.TrimSuffix "/" $.RelPermalink) $href -}}
-{{- $new := and (not $here) (partial "sf-new.html" $) -}}
+{{- $path := strings.TrimSuffix "/" $.RelPermalink -}}
+{{- $index := eq $path $href -}}
+{{- $here := or $index (hasPrefix $path (printf "%s/" $href)) -}}
+{{- $new := and (not $here) (partial "ra-new.html" "") -}}
 {{- if not $here }}
 <style>
   /* Negative margins equal to the padding and border, so the plate sits over
@@ -59,5 +66,5 @@
   {{- end }}
 </style>
 {{- end }}
-<a class="ra{{ if not $here }} ra-btn{{ if $new }} is-new{{ end }}{{ end }}" href="{{ $href }}"{{ if $here }} aria-current="page"{{ end }}>{{ if $new }}<span class="new">New</span> {{ end }}<span>Reference architecture</span>{{ if not $here }}<span class="go" aria-hidden="true">→</span>{{ end }}</a>
+<a class="ra{{ if not $here }} ra-btn{{ if $new }} is-new{{ end }}{{ end }}" href="{{ $href }}"{{ if $index }} aria-current="page"{{ end }}>{{ if $new }}<span class="new">New</span> {{ end }}<span>Reference architectures</span>{{ if not $here }}<span class="go" aria-hidden="true">→</span>{{ end }}</a>
 {{- end -}}

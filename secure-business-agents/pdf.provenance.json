@@ -1,0 +1,34 @@
+{
+  "artifact": "static/secure-business-agents.pdf",
+  "bytes": 516468,
+  "pages": 24,
+  "sha256": "72907e0d9be7a438fac16fb44ac46907b10a437345e5e84599ec98497c70c467",
+  "source_date_epoch": "1797854400",
+  "built_by": {
+    "producer": "Skia/PDF m155",
+    "creator": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/155.0.0.0 Safari/537.36",
+    "pandoc": "pandoc 3.10.1"
+  },
+  "inputs": {
+    "bin/build-pdf": "ffba161fc09a2458a9ab1b91ccc8e9a8fcedee77659a4bbba7e906a9cf9ca83b",
+    "bin/papers.py": "4e4666fa2eabd31f00747ee914cc28a1ce4d767cb7cc529827647868b44c06a2",
+    "bin/print-page.mjs": "119d3f84951a91d113b1b9bc1d22114ab339dbcee5c1f3a025e2c2d51babd47d",
+    "bin/vendor/paged.polyfill.js": "f59f361802416c770d549a647958649af2cf6601999924bc00e4f507dad5269f",
+    "content/reference-architecture/secure-business-agents.md": "7f7f1595fa4f5293b8445b87a839fa55d96b47bdec3582ce0af78291dd2fb34a",
+    "secure-business-agents/contributors.yaml": "6b686aaa96f9a29c574f519b780682ed038f6a05747839eaf621513faf18d003",
+    "secure-business-agents/figures/figure-1.svg": "8c61cd0feb3595a70ab1ace00afacbbd40e83814f70dddfe72ac38c6c6fe03b2",
+    "secure-business-agents/figures/figure-2.svg": "d234fb8484fc2b6997fcda983a303d65377a638b16aa6c9a63ccb77eab31a955",
+    "secure-business-agents/figures/figure-3.svg": "8b74788d738e09c8979ec2e99d79b8fe40794db3684bb7b5f242360615b1014c",
+    "secure-business-agents/secure-business-agents.md": "8080a18f7c115f20321e73f943398a1dd973bfe9f766c556479d10c5af5f2d97",
+    "static/fonts/chakra-petch-normal-500-latin.woff2": "adf007cd277ef6dac0c8cecacfb60cc5e24e7c8bcce4db98aa233bd3a88ef5a3",
+    "static/fonts/chakra-petch-normal-600-latin.woff2": "4d6d5f0b31b3a471a843779c4ecada040e5bc291f96bca9805a94293fe8003fa",
+    "static/fonts/figtree-italic-400-latin.woff2": "9341f363343c85f00e5a23573accc776baaf0b59ab2eda0560f206e22ac57c04",
+    "static/fonts/figtree-normal-400-latin.woff2": "8330490a01c60c196eae00b823de8102275aaa5862e7b76a7af21b8745338928",
+    "static/fonts/ibm-plex-mono-normal-400-latin.woff2": "c36f509c0a8f9f85f29cb44bc8701d8a9e0b14c499e77a884f789ead7093a7ac",
+    "static/fonts/ibm-plex-mono-normal-600-latin.woff2": "ad4580d8cb4b5f627c2d18457656732f7f7b070f7837fbc380e08054157e6f6c",
+    "static/fonts/ibm-plex-serif-italic-400-latin.woff2": "9daa6f3da3e4917e5da8537fe9b42a1d764f967e40920ef91cb1b01e069bd241",
+    "static/fonts/ibm-plex-serif-normal-400-latin.woff2": "9fbb32c4c07037bc1e9107ee9cbf3a84662449cb36511138d5adb80e195b9302",
+    "static/fonts/ibm-plex-serif-normal-600-latin.woff2": "d8bf89a58f34027c1ee0b24d4bd66f19a782887980e3ce149519c2c527cac3ce",
+    "static/fonts/ibm-plex-serif-normal-700-latin.woff2": "8d256fda8c12db0d7bbde004f3e844ba23cfaa3e764880b24056d6f0b79d70dd"
+  }
+}

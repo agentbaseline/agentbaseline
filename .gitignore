@@ -10,6 +10,7 @@ whitepaper/figures/.figure-1.boxes.json
 # build-pdf scratch: the pandoc HTML and the paginated document
 whitepaper/.build/
 software-factory/.build/
+secure-business-agents/.build/
 
 # build-pdf renders here and then os.replace()s onto the tracked artifact, so the
 # artifact is never absent. A hard kill — a CI timeout, the OOM killer — can still
@@ -17,3 +18,4 @@ software-factory/.build/
 # a commit in the meantime.
 static/.whitepaper.pdf.new-*
 static/.software-factory.pdf.new-*
+static/.secure-business-agents.pdf.new-*

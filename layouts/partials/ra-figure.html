@@ -1,0 +1,38 @@
+{{- /* One of a reference architecture's figures, inlined, with the paper's
+       number and caption. Context: dict "prefix" (the paper's dataPrefix,
+       hugo.toml), "n" (the paper's figure number), "caption" (its caption,
+       verbatim) and optional "number" (default true).
+
+       "number" false drops the "Figure N" label and keeps the caption. A page
+       that shows one drawing has nothing to number it against, and "Figure 2"
+       with no Figure 1 in sight reads as a page missing a figure rather than
+       as a pointer into the PDF. The number stays in the data and in the id,
+       so the anchor and the PDF still agree. The caller decides, because only
+       it knows how many figures the page ends up with.
+
+       The drawings are generated from <paper>/figures/ by
+       bin/sync-figure-partial into partials/<prefix>-figure-N.svg (wide) and,
+       where the figure has one, partials/<prefix>-figure-N-narrow.svg (a
+       different composition for phones, not a scaled copy). Same drawing,
+       number and caption as that paper's PDF.
+
+       A missing drawing fails the build. Styles: .sff in the page's
+       sheet. */ -}}
+{{- if not .prefix }}{{ errorf "ra-figure.html: no `prefix` — the figure would be looked up under no paper" }}{{ end }}
+{{- $wide := printf "%s-figure-%d.svg" .prefix .n }}
+{{- $narrow := printf "%s-figure-%d-narrow.svg" .prefix .n }}
+{{- $hasN := templates.Exists (printf "partials/%s" $narrow) }}
+{{- $label := cond (isset . "number") .number true }}
+<figure class="sff" id="figure-{{ .n }}">
+  {{- if templates.Exists (printf "partials/%s" $wide) }}
+  <div class="sff-d{{ if $hasN }} has-n{{ end }}">
+    <div class="sff-w">{{ partial $wide . }}</div>
+    {{- if $hasN }}
+    <div class="sff-n">{{ partial $narrow . }}</div>
+    {{- end }}
+  </div>
+  {{- else }}
+  {{- errorf "layouts/partials/%s is missing: the paper's Figure %d has not been drawn (run bin/sync-figure-partial)" $wide .n }}
+  {{- end }}
+  <figcaption>{{ if $label }}<span class="fn">Figure {{ .n }}</span> {{ end }}{{ .caption }}</figcaption>
+</figure>

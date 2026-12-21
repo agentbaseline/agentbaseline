@@ -1,0 +1,18 @@
+{{- /* Is a reference architecture still in its launch window? True until that
+       paper's launchUntil (hugo.toml), compared at build time like the event
+       strip, so the bar's button and the homepage's launch line cannot
+       disagree about when a launch ends.
+
+       Context: a paper's name from params.refarchs.order, or nothing for the
+       series — true while any paper in it is still launching, which is what
+       the bar's one button to the index has to say. A paper with no
+       launchUntil has already launched quietly. */ -}}
+{{- $keys := site.Params.refarchs.order -}}
+{{- if and . (ne . "") }}{{ $keys = slice . }}{{ end -}}
+{{- $new := false -}}
+{{- range $keys -}}
+  {{- with index site.Params . -}}
+    {{- with .launchUntil }}{{ if lt now.Unix (time .).Unix }}{{ $new = true }}{{ end }}{{ end -}}
+  {{- end -}}
+{{- end -}}
+{{- return $new -}}

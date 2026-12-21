@@ -1,0 +1,170 @@
+[
+ {
+  "tag": "#containment",
+  "x": 250.7,
+  "y": 12.345,
+  "w": 7.3622499999999995,
+  "h": 12.495000000000001,
+  "text": "1"
+ },
+ {
+  "tag": "containment.n",
+  "x": 264,
+  "y": 29.25,
+  "w": 80.4375,
+  "h": 12.75,
+  "text": "Containment"
+ },
+ {
+  "tag": "containment.g",
+  "x": 264,
+  "y": 45.445,
+  "w": 204.26874999999998,
+  "h": 12.495000000000001,
+  "text": "Sandbox, approved egress only"
+ },
+ {
+  "tag": "agent.n0",
+  "x": 280,
+  "y": 105.25,
+  "w": 36.5625,
+  "h": 12.75,
+  "text": "Agent"
+ },
+ {
+  "tag": "agent.g0",
+  "x": 280,
+  "y": 121.445,
+  "w": 63.39375,
+  "h": 12.495000000000001,
+  "text": "Untrusted"
+ },
+ {
+  "tag": "agent.g1",
+  "x": 280,
+  "y": 135.945,
+  "w": 112.69999999999999,
+  "h": 12.495000000000001,
+  "text": "holds no secrets"
+ },
+ {
+  "tag": "untrusted.n0",
+  "x": 28,
+  "y": 105.25,
+  "w": 124.3125,
+  "h": 12.75,
+  "text": "Untrusted content"
+ },
+ {
+  "tag": "untrusted.g0",
+  "x": 28,
+  "y": 121.445,
+  "w": 140.875,
+  "h": 12.495000000000001,
+  "text": "Email, tickets, docs"
+ },
+ {
+  "tag": "#supply",
+  "x": 14.7,
+  "y": 218.345,
+  "w": 7.3622499999999995,
+  "h": 12.495000000000001,
+  "text": "2"
+ },
+ {
+  "tag": "supply.n0",
+  "x": 28,
+  "y": 235.25,
+  "w": 146.25,
+  "h": 12.75,
+  "text": "Agentic supply chain"
+ },
+ {
+  "tag": "supply.g0",
+  "x": 28,
+  "y": 251.445,
+  "w": 147.91875,
+  "h": 12.495000000000001,
+  "text": "Approved sources only"
+ },
+ {
+  "tag": "#identity",
+  "x": 514.7,
+  "y": 88.345,
+  "w": 7.3622499999999995,
+  "h": 12.495000000000001,
+  "text": "3"
+ },
+ {
+  "tag": "identity.n0",
+  "x": 528,
+  "y": 105.25,
+  "w": 138.9375,
+  "h": 12.75,
+  "text": "Identity and access"
+ },
+ {
+  "tag": "identity.g0",
+  "x": 528,
+  "y": 121.445,
+  "w": 154.96249999999998,
+  "h": 12.495000000000001,
+  "text": "Checks policy on every"
+ },
+ {
+  "tag": "identity.g1",
+  "x": 528,
+  "y": 135.945,
+  "w": 133.83124999999998,
+  "h": 12.495000000000001,
+  "text": "request, attaches a"
+ },
+ {
+  "tag": "identity.g2",
+  "x": 528,
+  "y": 150.445,
+  "w": 119.74374999999999,
+  "h": 12.495000000000001,
+  "text": "scoped credential"
+ },
+ {
+  "tag": "business.n0",
+  "x": 528,
+  "y": 235.25,
+  "w": 117.0,
+  "h": 12.75,
+  "text": "Business systems"
+ },
+ {
+  "tag": "business.g0",
+  "x": 528,
+  "y": 251.445,
+  "w": 133.83124999999998,
+  "h": 12.495000000000001,
+  "text": "CRM, finance, email"
+ },
+ {
+  "tag": "#observability",
+  "x": 14.7,
+  "y": 312.34499999999997,
+  "w": 7.3622499999999995,
+  "h": 12.495000000000001,
+  "text": "4"
+ },
+ {
+  "tag": "observability.n0",
+  "x": 28,
+  "y": 329.25,
+  "w": 95.0625,
+  "h": 12.75,
+  "text": "Observability"
+ },
+ {
+  "tag": "observability.g0",
+  "x": 28,
+  "y": 345.445,
+  "w": 316.96874999999994,
+  "h": 12.495000000000001,
+  "text": "One record per run, outside the agent's reach"
+ }
+]

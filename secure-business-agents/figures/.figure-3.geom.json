@@ -1,0 +1,205 @@
+{
+ "W": 736,
+ "H": 532,
+ "shapes": [
+  {
+   "tag": "sandbox",
+   "kind": "guardzone",
+   "x": 248,
+   "y": 18,
+   "w": 240,
+   "h": 166,
+   "solid": false,
+   "sw": 1.25
+  },
+  {
+   "tag": "agent",
+   "kind": "agent",
+   "x": 264,
+   "y": 84,
+   "w": 208,
+   "h": 72,
+   "solid": true,
+   "sw": 1
+  },
+  {
+   "tag": "invite",
+   "kind": "card",
+   "x": 18,
+   "y": 84,
+   "w": 180,
+   "h": 72,
+   "solid": true,
+   "sw": 1
+  },
+  {
+   "tag": "approver",
+   "kind": "guard",
+   "x": 538,
+   "y": 77,
+   "w": 180,
+   "h": 86,
+   "solid": true,
+   "sw": 1.25
+  },
+  {
+   "tag": "registry",
+   "kind": "guard",
+   "x": 18,
+   "y": 248,
+   "w": 180,
+   "h": 72,
+   "solid": true,
+   "sw": 1.25
+  },
+  {
+   "tag": "proxy",
+   "kind": "guard",
+   "x": 248,
+   "y": 248,
+   "w": 240,
+   "h": 56,
+   "solid": true,
+   "sw": 1.25
+  },
+  {
+   "tag": "pipeline",
+   "kind": "blocked",
+   "x": 538,
+   "y": 248,
+   "w": 180,
+   "h": 78,
+   "solid": false,
+   "sw": 1
+  },
+  {
+   "tag": "business",
+   "kind": "card",
+   "x": 248,
+   "y": 368,
+   "w": 240,
+   "h": 56,
+   "solid": true,
+   "sw": 1
+  },
+  {
+   "tag": "observability",
+   "kind": "guard",
+   "x": 18,
+   "y": 458,
+   "w": 700,
+   "h": 56,
+   "solid": true,
+   "sw": 1.25
+  }
+ ],
+ "links": [
+  {
+   "tag": "invite-sandbox",
+   "kind": "flow",
+   "pts": [
+    [
+     198,
+     120
+    ],
+    [
+     248,
+     120
+    ]
+   ],
+   "head": true,
+   "group": null,
+   "free": false
+  },
+  {
+   "tag": "agent-approver",
+   "kind": "grant",
+   "pts": [
+    [
+     472,
+     120
+    ],
+    [
+     538,
+     120
+    ]
+   ],
+   "head": true,
+   "group": null,
+   "free": false
+  },
+  {
+   "tag": "sandbox-registry",
+   "kind": "flow",
+   "pts": [
+    [
+     248,
+     174
+    ],
+    [
+     113,
+     174
+    ],
+    [
+     113,
+     248
+    ]
+   ],
+   "head": true,
+   "group": null,
+   "free": false
+  },
+  {
+   "tag": "sandbox-proxy",
+   "kind": "grant",
+   "pts": [
+    [
+     368,
+     184
+    ],
+    [
+     368,
+     248
+    ]
+   ],
+   "head": true,
+   "group": null,
+   "free": false
+  },
+  {
+   "tag": "proxy-pipeline",
+   "kind": "grant",
+   "pts": [
+    [
+     488,
+     276
+    ],
+    [
+     538,
+     276
+    ]
+   ],
+   "head": false,
+   "group": null,
+   "free": false
+  },
+  {
+   "tag": "proxy-business",
+   "kind": "grant",
+   "pts": [
+    [
+     368,
+     304
+    ],
+    [
+     368,
+     368
+    ]
+   ],
+   "head": true,
+   "group": null,
+   "free": false
+  }
+ ],
+ "margin": 8
+}

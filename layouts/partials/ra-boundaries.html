@@ -1,0 +1,15 @@
+{{- /* A reference architecture's security boundaries, numbered as its own
+       figures number them, each with what it covers, in the paper's own
+       words. Context: dict "boundaries" (the `boundaries` list from the
+       paper's boundaries.yaml) and "source" (that file's path, for the error
+       a malformed entry raises). A boundary that carries an `invariant` also
+       prints it, as the one sentence that has to hold; a paper whose data has
+       none prints the name and what it covers, as before. Styles: .bd in the
+       page's sheet. */ -}}
+{{- $src := .source }}
+<ol class="bd">
+  {{- range $i, $b := .boundaries }}
+  {{- if not (and $b.name $b.covers) }}{{ errorf "%s: boundary %d needs name and covers" $src (add $i 1) }}{{ end }}
+  <li class="bd-i"><span class="bd-n" aria-hidden="true">{{ add $i 1 }}</span><span class="bd-t"><span class="bd-nm">{{ $b.name }}</span> <span class="bd-c">{{ $b.covers }}</span>{{ with $b.invariant }}<span class="bd-v">{{ . }}</span>{{ end }}</span></li>
+  {{- end }}
+</ol>

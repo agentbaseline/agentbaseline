@@ -1,0 +1,734 @@
+{{- /* One reference architecture's own page, set as a reference architecture
+       document rather than as the homepage's framework sheet: a title block,
+       numbered figures, plain lists. Each paper applies Agent Baseline to one
+       subject; the page teaches what the paper teaches, in plain sentences,
+       then sends the reader to the paper. Sections: the security boundaries,
+       the levels of autonomy (one level at a time), the paper's downloads,
+       and who wrote it. The levels' figures, where a paper draws them, are
+       the paper's own, inlined from the same source as the PDF (partial
+       ra-figure.html). Same chrome as the other pages (this site duplicates
+       its chrome rather than sharing it; see 404.html).
+
+       One template, every paper in params.refarchs.order. What differs
+       between papers is data, not markup: the title block and the links come
+       from the paper's [params.<name>] block (hugo.toml), the lists from its
+       boundaries.yaml and levels.yaml, and every sentence the page writes in
+       its own voice from the front matter of
+       content/reference-architecture/<slug>.md, where it sits beside the page
+       it belongs to. A paper that leaves one of those fields out loses that
+       passage; it never falls back to another paper's words. */ -}}
+{{- /* The series index and the papers share this file, because they share
+       every line of chrome and the whole sheet below it. The index is the
+       section page at /reference-architecture; a paper is a page under it.
+       Only the body differs. */ -}}
+{{- $isIndex := eq .Kind "section" -}}
+{{- $ra := dict -}}{{ $D := "" }}{{ $src := "" }}{{ $bdData := dict }}
+{{- if not $isIndex -}}
+{{- $key := .Params.refarch -}}
+{{- if not $key }}{{ errorf "%s: front matter needs `refarch`, naming a [params.<name>] block in hugo.toml" .File.Path }}{{ end -}}
+{{- $ra = index .Site.Params $key -}}
+{{- if not $ra }}{{ errorf "%s: `refarch: %s` names no [params.%s] block in hugo.toml" .File.Path $key $key }}{{ end -}}
+{{- $D = $ra.dataPrefix -}}
+{{- $src = $ra.source -}}
+{{- $bdData = index hugo.Data (printf "%sboundaries" $D) -}}
+{{- if not $bdData }}{{ errorf "%s/boundaries.yaml is not mounted as data/%sboundaries.yaml (hugo.toml)" $src $D }}{{ end -}}
+{{- end -}}
+<!doctype html>
+<html lang="en"{{ with .Site.Params.event }} data-event="{{ .id }}"{{ end }}>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{ if $isIndex }}{{ .Params.pageTitle }}{{ else }}{{ $ra.title }}{{ end }} — Agent Baseline</title>
+<meta name="description" content="{{ if $isIndex }}{{ .Params.desc }}{{ else }}{{ $ra.desc }}{{ end }}">
+<link rel="canonical" href="{{ strings.TrimSuffix "/" .Permalink }}">
+{{- if $isIndex }}
+{{ partial "social-meta.html" (dict "ctx" . "title" .Params.pageTitle "desc" .Params.desc "alt" .Params.socialAlt) }}
+{{- else }}
+{{- /* The share card's alt names the boundaries in the paper's order, as the card
+       (bin/build-social) and the page's list do. It does not count them: a
+       spelled-out "Four boundaries" is a number to keep in step with the yaml
+       for no gain, and the list that follows says how many there are. */}}
+{{- $boundaries := slice }}{{ range $bdData.boundaries }}{{ $boundaries = $boundaries | append (lower .name) }}{{ end }}
+{{ partial "social-meta.html" (dict "ctx" . "title" $ra.title "desc" $ra.desc "image" (printf "social-card-%s-v%s.png" $ra.slug $ra.version) "alt" (printf "%s. Builds on Agent Baseline, version %s, published %s. Boundaries: %s." $ra.title $ra.version $ra.published (delimit $boundaries ", "))) }}
+{{- end }}
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/icon-512.png">
+<link rel="icon" href="/icon-512.png" sizes="512x512" type="image/png">
+<link rel="stylesheet" href="/css/fonts.css">
+<link rel="preload" href="/fonts/figtree-normal-400-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/ibm-plex-serif-normal-400-latin.woff2" as="font" type="font/woff2" crossorigin>
+{{/* The sticky bar is set in Chakra Petch and Plex Mono; swapping them in
+     late changed its height on phones and moved the whole sheet (CLS 0.13). */}}
+<link rel="preload" href="/fonts/chakra-petch-normal-500-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/chakra-petch-normal-600-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/ibm-plex-mono-normal-400-latin.woff2" as="font" type="font/woff2" crossorigin>
+{{/* External and synchronous: the deployment CSP allows script-src 'self'
+     only, and the stored theme must apply before first paint. */}}
+<script src="/js/theme.js"></script>
+<script src="/js/dl-dock.js" defer></script>
+{{ partial "analytics.html" . }}
+<style>
+  /* Same sheet language as the front page: title block, hairline frame,
+     registration marks, mono structure around serif prose. See index.html for
+     the rationale; the tokens are the same except --fig-rule and --fig-new
+     (below). */
+  :root {
+    --paper:#FBF9F3; --ink:#221F18; --soft:#5C5850; --faint:#736E60;
+    --line:#E6E2D7; --link:#5A7A00; --link-hover:#3F5400; --visited:#66713F; --mark:#B3541E;
+    --wash:#F4F1E8; --accent:#5A7A00; --baseline:#D9D4C6;
+    /* --fig-rule is darker here than on the homepage: these figures draw
+       meaning in outlines (Figure 2's trusted context, a blocked call),
+       so the outlines hold 3:1 against the page (3.3:1 light, 3.4:1 dark).
+       --fig-new tints what a level adds, dark enough to stay apart from
+       --wash in a greyscale print. */
+    --fig-ink:#1C1A14; --fig-soft:#5F5B51; --fig-faint:#7E7969;
+    --fig-hair:#E6E2D7; --fig-rule:#8F8A7C; --fig-accent:#5A7A00; --fig-new:#DCE4BE;
+    --serif: "IBM Plex Serif",Charter,"Iowan Old Style",Georgia,serif;
+    --labelfont: "Chakra Petch","Avenir Next",sans-serif;
+    --head: "Figtree","Avenir Next","Helvetica Neue",sans-serif;
+    --mono: "IBM Plex Mono",ui-monospace,"SF Mono",SFMono-Regular,Menlo,Consolas,monospace;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --paper:#151714; --ink:#E6E7E3; --soft:#A7ABA7; --faint:#8B8F8B;
+      --line:#2E302D; --link:#C6F13F; --link-hover:#DCFF66; --visited:#ABB584; --mark:#E08050;
+      --wash:#1D1F1C; --accent:#C6F13F; --baseline:#333531;
+      --fig-ink:#DDDEDA; --fig-soft:#A2A6A2; --fig-faint:#868A86;
+      --fig-hair:#333533; --fig-rule:#6A6D69; --fig-accent:#C6F13F; --fig-new:#2B3417; }
+  }
+  :root[data-theme="light"] { --paper:#FBF9F3; --ink:#221F18; --soft:#5C5850;
+    --faint:#736E60; --line:#E6E2D7; --link:#5A7A00; --link-hover:#3F5400;
+    --visited:#66713F; --mark:#B3541E; --wash:#F4F1E8; --accent:#5A7A00;
+    --baseline:#D9D4C6;
+    --fig-ink:#1C1A14; --fig-soft:#5F5B51; --fig-faint:#7E7969;
+    --fig-hair:#E6E2D7; --fig-rule:#8F8A7C; --fig-accent:#5A7A00; --fig-new:#DCE4BE; }
+  :root[data-theme="dark"] { --paper:#151714; --ink:#E6E7E3; --soft:#A7ABA7;
+    --faint:#8B8F8B; --line:#2E302D; --link:#C6F13F; --link-hover:#DCFF66;
+    --visited:#ABB584; --mark:#E08050; --wash:#1D1F1C; --accent:#C6F13F;
+    --baseline:#333531;
+    --fig-ink:#DDDEDA; --fig-soft:#A2A6A2; --fig-faint:#868A86;
+    --fig-hair:#333533; --fig-rule:#6A6D69; --fig-accent:#C6F13F; --fig-new:#2B3417; }
+  /* Print. Paper is white whatever the screen's theme: print the light
+     tokens, all of them, or a dark theme prints pale figure text on white,
+     the sandbox wash as a solid block and visited links at 2:1. The sticky
+     bar, the skip link and the event strip are for the screen: printed, they
+     land on top of whatever was under them. Each level and figure stays on
+     one page, and a section's heading stays with what follows it. */
+  @media print {
+    :root, :root[data-theme] { --paper:#FBF9F3; --ink:#221F18; --soft:#5C5850;
+      --faint:#736E60; --line:#E6E2D7; --link:#5A7A00; --link-hover:#3F5400;
+      --visited:#66713F; --mark:#B3541E; --wash:#F4F1E8;
+      --accent:#5A7A00; --baseline:#D9D4C6;
+      --fig-ink:#1C1A14; --fig-soft:#5F5B51; --fig-faint:#7E7969;
+      --fig-hair:#E6E2D7; --fig-rule:#8F8A7C; --fig-accent:#5A7A00; --fig-new:#DCE4BE; }
+    .skip, .eventbar, nav.utility { display:none; }
+    .mx .lvp, figure.sff { break-inside:avoid; }
+    h2 { break-after:avoid; }
+  }
+
+  *,*::before,*::after { box-sizing: border-box; }
+  body { margin:0; background:var(--paper); color:var(--ink);
+    font-family:var(--serif); font-size:17.5px; line-height:1.75;
+    -webkit-font-smoothing:antialiased; overflow-x:clip; }
+  svg.ph { width:1em; height:1em; vertical-align:-0.15em; }
+  a { color:var(--link); text-decoration:none; }
+  a:hover { color:var(--link-hover); }
+  a svg.ph { color:inherit; }
+  a:visited { color:var(--visited); }
+  a:focus-visible { outline:2px solid var(--link); outline-offset:2px; }
+  .skip { position:fixed; top:8px; left:8px; z-index:100;
+    transform:translateY(-250%);
+    background:var(--paper); color:var(--ink);
+    border:1px solid var(--line); border-radius:3px; padding:8px 12px;
+    font-family:var(--labelfont); font-weight:500; font-size:12px;
+    letter-spacing:.07em; text-transform:uppercase; }
+  .skip:focus { transform:none; color:var(--ink);
+    outline:2px solid var(--accent); outline-offset:2px; }
+  #main:focus { outline:none; }
+  ::selection { background:color-mix(in srgb, var(--accent) 30%, transparent); }
+
+  .utility { font-family:var(--mono); font-size:12px;
+    border-bottom:1px solid var(--line); position:sticky; top:0; z-index:20;
+    background:var(--paper); }
+  .utility .in { margin:0 auto; padding:12px 32px;
+    display:flex; gap:18px; flex-wrap:wrap; }
+  .utility a { color:var(--soft); text-decoration:none;
+    font-family:var(--labelfont); font-size:12px; letter-spacing:.07em;
+    text-transform:uppercase; }
+  .utility a:hover { color:var(--link); }
+  .utility a.mast { color:var(--ink); letter-spacing:.12em; font-weight:600; }
+  .utility .crumb { font-family:var(--labelfont); font-size:12px;
+    letter-spacing:.07em; text-transform:uppercase; }
+  .utility .crumb .sep { color:var(--faint); margin:0 2px; }
+  /* On phones the crumb is too wide to sit beside the menu icon, and wrapping
+     as a whole it left the icon alone on a row (149px of sticky bar at 360).
+     It takes the rest of the icon's row instead (36px = the icon and the gap)
+     and wraps inside it, and the menus and the theme button take row two. */
+  @media (max-width:479px) {
+    .utility .crumb { flex:1 1 calc(100% - 36px); min-width:0; }
+  }
+  .nav-menu summary svg.ph { width:18px; height:18px; }
+  .utility .right { margin-left:auto; color:var(--faint); }
+  .themebtn { background:none; border:0; padding:2px; margin:0; cursor:pointer;
+    color:var(--soft); display:inline-flex; align-self:center; }
+  .themebtn:hover { color:var(--link); }
+  .themebtn:focus-visible { outline:2px solid var(--link); outline-offset:2px; }
+  .themebtn svg.ph { width:15px; height:15px; }
+  /* The glyph shows the mode a click gives you. data-theme (the stored choice)
+     must beat the system preference in both directions. */
+  .tb-sun { display:none; } .tb-moon { display:inline-flex; }
+  @media (prefers-color-scheme:dark) {
+    .tb-sun { display:inline-flex; } .tb-moon { display:none; }
+  }
+  :root[data-theme="dark"] .tb-sun { display:inline-flex; }
+  :root[data-theme="dark"] .tb-moon { display:none; }
+  :root[data-theme="light"] .tb-sun { display:none; }
+  :root[data-theme="light"] .tb-moon { display:inline-flex; }
+
+  /* The bottom padding is the sheet's, not the grid's: the footer sits outside
+     <main> and inside the sheet, so the space that closes the drawing has to
+     belong to the thing the registration marks are anchored to. */
+  .sheet { max-width:1200px; margin:0 auto; position:relative; overflow-x:clip;
+    padding-bottom:128px; }
+  @media (min-width:1280px) {
+    .sheet { border-inline:1px solid var(--line); }
+    .sheet::before, .sheet::after { content:""; position:absolute; top:-7px;
+      width:15px; height:15px; pointer-events:none;
+      background:
+        linear-gradient(var(--faint),var(--faint)) center/1px 15px no-repeat,
+        linear-gradient(var(--faint),var(--faint)) center/15px 1px no-repeat; }
+    .sheet::before { left:-8px; }
+    .sheet::after { right:-8px; }
+    .page::before, .page::after { content:""; position:absolute; bottom:-8px;
+      width:15px; height:15px; pointer-events:none;
+      background:
+        linear-gradient(var(--faint),var(--faint)) center/1px 15px no-repeat,
+        linear-gradient(var(--faint),var(--faint)) center/15px 1px no-repeat; }
+    .page::before { left:-8px; }
+    .page::after { right:-8px; }
+  }
+
+  .page { display:grid; grid-template-columns:1fr min(680px,100%) 1fr;
+    padding:0 clamp(28px,4vw,56px); }
+  .page > * { grid-column:2; min-width:0; }
+  .page > .wide { grid-column:1 / -1; }
+
+  /* Full-sheet (.wide), like the other pages' title blocks: the field table
+     under the title is wide. */
+  .titleblock { padding-top:80px; margin-bottom:52px; }
+  h1 { font-family:var(--head); font-size:clamp(38px,5.5vw,50px);
+    font-weight:600; line-height:1.05; margin:0; letter-spacing:-0.02em;
+    text-wrap:balance; position:relative; }
+  /* 100vw counts the scrollbar, and this rule is centred, so it overhangs the
+     viewport by roughly 4px each side — a constant 8px of horizontal scroll on
+     every width. `clip` rather than `hidden` because `hidden` on an ancestor
+     silently kills position:sticky, which the masthead depends on. */
+  h1::after { content:""; position:absolute; z-index:-1; height:1px;
+    top:0.79em; left:50%; transform:translateX(-50%); width:100vw;
+    background:linear-gradient(to right, transparent 0%,
+      var(--baseline) 26%, var(--baseline) 58%, transparent 88%); }
+
+  /* The status, in the label voice — the same treatment the title block's
+     field labels get on the controls page. Mono, because it is a datum. */
+  .status { font-family:var(--mono); font-size:12px; color:var(--faint);
+    letter-spacing:.06em; margin:0 0 14px; }
+  /* The paper's title, under the page's: the h1's face at a quieter size and
+     colour, so the short name leads and the full name reads as its title. */
+  .subtitle { font-family:var(--head); font-weight:500;
+    font-size:clamp(20px,2.6vw,25px); line-height:1.25; letter-spacing:-0.01em;
+    color:var(--soft); margin:12px 0 0; text-wrap:balance; }
+
+  /* The paper's download, top right of the title block, on the kicker's row.
+     The shape of the bar's reference architecture button (ra-link.html), in
+     the link green rather than ink: it is the page's one action. --link on
+     the paper is 4.7:1 in light mode, the lime 13.8:1 in dark, and the paper
+     knocked out of the filled hover keeps the same ratios. On phones the row
+     wraps and it drops under the kicker. */
+  .tb-top { display:flex; flex-wrap:wrap; align-items:center;
+    justify-content:space-between; gap:10px 24px; margin:0 0 14px; }
+  .tb-top .status { margin:0; }
+  a.dl-btn, a.dl-btn:visited { display:inline-flex; align-items:center; gap:7px;
+    padding:6px 12px 6px 10px; border:1px solid var(--link); border-radius:3px;
+    font-family:var(--labelfont); font-weight:600; font-size:12px;
+    letter-spacing:.07em; text-transform:uppercase; white-space:nowrap;
+    color:var(--link); }
+  a.dl-btn:hover { background:var(--link); border-color:var(--link); color:var(--paper); }
+  a.dl-btn:focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
+  a.dl-btn svg.ph { width:15px; height:15px; }
+  /* The same button docked in the bar once the title block's has scrolled
+     away (dl-dock.js). Negative margins equal to its padding and border, as
+     the bar's other button does, so the bar keeps its height. Hidden until
+     then, and with no script it stays hidden: the title block's copy and the
+     "Read the paper" section are always there. */
+  .utility a.dl-btn.dock { padding:4px 10px 4px 9px; margin-block:-5px;
+    align-self:center; animation:dl-in .18s ease-out; }
+  .utility a.dl-btn.dock[hidden] { display:none; }
+  @keyframes dl-in { from { opacity:0; transform:translateY(-3px); } }
+  @media (prefers-reduced-motion:reduce) { .utility a.dl-btn.dock { animation:none; } }
+
+  .prose p { margin:0 0 18px; }
+  /* The footer mirrors the title block — a document closes the way it opens.
+     It is a sibling of <main>, not a child of it: contentinfo is a landmark of
+     the page, and a landmark nested inside main is not exposed as one. */
+  footer { margin:104px clamp(28px,4vw,56px) 0;
+    border-top:1px solid var(--line); padding-top:16px;
+    font-family:var(--mono); font-size:11.5px; color:var(--faint); line-height:1.9;
+    display:flex; gap:12px 32px; flex-wrap:wrap; justify-content:space-between; }
+  footer .sig { font-family:var(--labelfont); letter-spacing:.12em;
+    text-transform:uppercase; }
+  /* Underlined: in the footer's faint text, colour alone was 1.02:1. */
+  footer a { text-decoration:underline; text-underline-offset:2px; }
+
+  /* Sections are numbered so a reader can point at one — the same reason the
+     controls carry identifiers. The counter is CSS, so the copy stays clean. */
+  .page { counter-reset:sec; }
+  h2 { font-size:13.5px; font-family:var(--labelfont); font-weight:500;
+    letter-spacing:.1em; text-transform:uppercase; color:var(--soft);
+    margin:76px 0 22px; counter-increment:sec; position:relative;
+    display:flex; align-items:baseline; gap:12px; }
+  /* Section numbers in the mono datum voice, the way an architecture
+     document numbers its sections, rather than the homepage's §. */
+  h2::before { content:counter(sec, decimal-leading-zero); color:var(--accent);
+    font-family:var(--mono); letter-spacing:.02em; font-weight:500; }
+  /* Hanging punctuation: the mark lives in the margin, the text on the datum. */
+  /* 800, not 720: between 720 and ~740 the hanging numeral started left of
+     the viewport and the sheet's overflow-x:clip cut it. */
+  @media (min-width:800px) {
+    h2::before { position:absolute; right:calc(100% + 14px); white-space:nowrap; }
+  }
+  h2::after { content:""; flex:1; height:1px; background:var(--line);
+    align-self:center; }
+
+  /* The three ways out of the page, on one line, in the label voice. */
+  .prose p.ctas { font-family:var(--labelfont); font-size:13.5px;
+    letter-spacing:.03em; color:var(--faint); margin-top:18px; }
+  .prose p.ctas a { color:var(--link); white-space:nowrap; }
+  .prose + h2 { margin-top:56px; }
+
+  /* Affiliations ride each name as a superscript tag — the label layer's
+     voice, quiet as a footnote mark. */
+  sup.aff { font-family:var(--labelfont); font-weight:500; font-size:10px;
+    letter-spacing:.07em; text-transform:uppercase; color:var(--faint);
+    line-height:0; white-space:nowrap; }
+  /* The byline wraps between people, never inside a name ("Ranti / Familusi"). */
+  .nb { white-space:nowrap; }
+
+  /* The datum sheet under the title: the catalogue's rules from /controls,
+     and the 28px that separates the title from a field table there. */
+  .titleblock dl.tb { margin-top:28px; }
+  dl.tb { display:grid; grid-template-columns:repeat(4,auto) 1fr;
+    margin:0; border-block:1px solid var(--line); font-family:var(--mono); }
+  dl.tb .cell { padding:12px 20px 13px 0; margin:0; }
+  dl.tb .cell + .cell { border-left:1px solid var(--line); padding-left:20px; }
+  dl.tb dt { font-family:var(--labelfont); font-weight:500; font-size:11px;
+    letter-spacing:.1em; text-transform:uppercase;
+    color:var(--faint); margin-bottom:3px; }
+  dl.tb dd { font-size:13px; margin:0; color:var(--ink);
+    font-variant-numeric:tabular-nums; }
+  dl.tb dd a { color:var(--soft); white-space:nowrap; }
+  dl.tb dd a:hover { color:var(--link); }
+  /* Four cells of mono share one row only from 1024px; below that they
+     fold to two by two, as the catalogue's sheet does at phone width, rather
+     than wrap a value over three lines. */
+  @media (max-width:1023px) {
+    dl.tb { grid-template-columns:1fr 1fr; }
+    dl.tb .cell:nth-child(odd) { border-left:none; padding-left:0; }
+    dl.tb .cell:nth-child(n+3) { border-top:1px solid var(--line); }
+  }
+  /* At phone width even two columns wrap a value over five lines, so the
+     sheet runs as one column of rows; the pseudo-class keeps the specificity
+     of the two-column rules above so source order decides. */
+  @media (max-width:479px) {
+    dl.tb { grid-template-columns:1fr; }
+    dl.tb .cell:nth-child(n) { border-left:none; padding-left:0; }
+    dl.tb .cell:nth-child(n+2) { border-top:1px solid var(--line); }
+  }
+
+  /* Sections are anchors under a sticky bar that is one row from about
+     563px, two rows below that and three below about 407px. The padding is
+     the bar's height plus about 15px, and each step comes a little after the
+     bar's own wrap point, so a font that sets a few pixels wider cannot leave
+     the bar taller than the padding. On the scroller, not the targets:
+     scroll-margin on targets clears the bar for anchor jumps only, and
+     keyboard focus could still land a control wholly under it (WCAG 2.4.11).
+     scroll-padding covers both. */
+  html { scroll-padding-top:122px; }
+  @media (min-width:455px) { html { scroll-padding-top:104px; } }
+  @media (min-width:580px) { html { scroll-padding-top:64px; } }
+
+  /* The index of the series: one entry per paper, divided by the rule the
+     title block uses, so the page reads as a contents list and not as cards.
+     The date sits above the title in the label voice, as the homepage's
+     second line does, so the newest paper is dated before it is named. */
+  .ra-list { list-style:none; max-width:680px; margin:34px 0 0; padding:0;
+    border-top:1px solid var(--line); }
+  .ra-list > li { padding:22px 0 24px; border-bottom:1px solid var(--line); }
+  .ra-list .ra-when { margin:0 0 6px; }
+  .ra-list .ra-when .k { font-family:var(--labelfont); font-weight:500;
+    font-size:11.5px; line-height:1.4; letter-spacing:.08em;
+    text-transform:uppercase; color:var(--faint); }
+  /* The page's h2 is a numbered section heading, set small in the label
+     voice with a rule across the page. A paper's title is neither: it drops
+     the number, the rule and the caps and is set as a title, so the index
+     reads as a contents list rather than as sections of one document. */
+  .ra-list h2 { display:block; margin:0 0 8px; font-family:var(--head);
+    font-weight:600; font-size:23px; line-height:1.3; letter-spacing:-.01em;
+    text-transform:none; color:var(--ink); border:0; padding:0;
+    counter-increment:none; }
+  .ra-list h2::before, .ra-list h2::after { content:none; }
+  .ra-list h2 a { color:var(--ink); text-decoration:none;
+    text-decoration-color:var(--faint); }
+  .ra-list h2 a:hover { text-decoration:underline; }
+  .ra-list .ra-sum { max-width:640px; margin:0 0 12px; font-size:17px;
+    line-height:1.6; color:var(--soft); }
+  .ra-list .ctas { margin:0; font-family:var(--labelfont); font-size:13.5px;
+    letter-spacing:.01em; color:var(--faint); }
+  .ra-list .ctas a { color:var(--link); white-space:nowrap; }
+  /* Each link in the row names its paper for a screen reader's links list,
+     where the row around it is not there to say which paper it belongs to
+     (WCAG 2.4.4). The visible words lead the name (WCAG 2.5.3). This page
+     had no .sr-only of its own, because until now nothing on it needed
+     one. */
+  .sr-only { position:absolute; width:1px; height:1px; padding:0; margin:-1px;
+    overflow:hidden; clip:rect(0,0,0,0); white-space:nowrap; border:0; }
+  @media (max-width:640px) {
+    .ra-list h2 { font-size:20px; }
+    .ra-list .ra-sum { font-size:16px; }
+  }
+
+  /* The four boundaries: a numbered list, each number in the same circled
+     mark the paper's figures use for that boundary, so the list is the key
+     to every drawing below it. Two columns where they fit. */
+  ol.bd { list-style:none; margin:4px 0 30px; padding:0; display:grid;
+    grid-template-columns:repeat(2,minmax(0,1fr)); gap:0 28px; }
+  .bd-i { display:grid; grid-template-columns:30px minmax(0,1fr); align-items:start;
+    padding:12px 0 14px; border-top:1px solid var(--line); }
+  .bd-n { width:21px; height:21px; border-radius:50%; border:1.25px solid var(--ink);
+    display:inline-flex; align-items:center; justify-content:center; margin-top:2px;
+    font-family:var(--mono); font-size:11.5px; line-height:1; color:var(--ink); }
+  .bd-nm { display:block; font-family:var(--head); font-weight:600; font-size:16.5px;
+    line-height:1.4; color:var(--ink); }
+  .bd-c { display:block; font-size:15.5px; line-height:1.5; color:var(--soft); }
+  /* The one sentence that has to hold. It carries no label of its own: four
+     of them down the list would be the same four words four times, and the
+     section's lead already says what these sentences are. The hierarchy does
+     the work instead — the name leads, what it covers is soft, and the rule
+     that must hold is the only full-contrast line in the row. */
+  .bd-v { display:block; margin-top:9px; font-size:15.5px; line-height:1.5;
+    color:var(--ink); }
+  @media (max-width:559px) { ol.bd { grid-template-columns:minmax(0,1fr); } }
+  /* The paper’s figures (partial ra-figure.html), captioned as the PDF
+     captions them. The drawing takes the page's colours through the --fig-*
+     tokens; the narrow composition replaces the wide one on phones. */
+  /* Wider than the prose column. The drawings are set for the PDF column,
+     and at 680px their smallest text came out near 10px; at 880px it is
+     about 13.5px. Centred on the column from whatever contains it (the level
+     tabs sit inside the column), never wider than the sheet's gutters allow.
+     Below 700px the narrow composition takes over, capped at 440px: from 700
+     the wide drawing holds 10px text (bin/check-figure checks it at 644px),
+     and the tall phone drawings no longer make the page outgrow the homepage
+     on tablets. */
+  figure.sff { margin:8px 0 0; position:relative; left:50%; transform:translateX(-50%);
+    width:min(880px, calc(100vw - 2 * clamp(28px,4vw,56px))); }
+  figure.sff > figcaption { max-width:680px; margin-inline:auto; }
+  .prose.after-fig { margin-top:28px; }
+  .ctas a.primary { font-weight:600; }
+  .sff-d svg { display:block; width:100%; height:auto; }
+  .sff-d.has-n .sff-n { display:none; }
+  @media (max-width:699px) {
+    .sff-d.has-n .sff-w { display:none; }
+    .sff-d.has-n .sff-n { display:block; max-width:440px; margin:0 auto; }
+  }
+  /* Phones: the drawing takes the screen less an 8px edge, not the 28px
+     gutters, so its smallest text holds 10px at 320 (bin/check-figure checks
+     the narrow drawings at 304px, which is this width at 320). */
+  @media (max-width:479px) {
+    figure.sff { width:calc(100vw - 16px); }
+    /* the drawing goes wide; its caption stays on the text column */
+    figure.sff > figcaption { padding-inline:calc(clamp(28px,4vw,56px) - 8px); }
+  }
+  figure.sff > figcaption { margin-top:16px; font-size:15px; line-height:1.55;
+    color:var(--soft); }
+  figure.sff > figcaption .fn { font-family:var(--labelfont); font-weight:500;
+    font-size:11.5px; letter-spacing:.1em; text-transform:uppercase;
+    color:var(--ink); margin-right:8px; }
+
+  /* The four boundaries in one drawing (partial sf-architecture.html): the
+     talk deck's, set in the page's tokens. Paper and ink; the accent marks
+     the four boundaries, enforced outside the agent's loop; the wash marks
+     where untrusted agent code runs, and what the authorization decision
+     reads (the profile, trusted context); the record is ink, heavier than any
+     card, since every boundary keeps one and it is not a fifth. Same slot
+     and the same switch to the narrow composition as the paper's figures
+     (.sff), and its text is never smaller than theirs at any width: the wide
+     drawing's smallest is 14.75 of 880 units (theirs 14.65), 10.8px in the
+     644px slot a 700px screen gives it; below that the narrow one, capped
+     at 440px, is 304px wide at 320 and its smallest text 10.3px (theirs
+     10.1px). */
+  .sfa text { font-family:var(--serif); }
+  .sfa .sfa-t { font-family:var(--head); font-weight:600; fill:var(--fig-ink); }
+  .sfa .sfa-g { fill:var(--fig-soft); }
+  .sfa .sfa-l { font-style:italic; fill:var(--fig-soft); }
+  .sfa .sfa-cap { font-family:var(--labelfont); font-weight:500; letter-spacing:.08em;
+    fill:var(--fig-soft); }
+  .sfa .sfa-box { fill:var(--paper); stroke:var(--fig-rule); stroke-width:1.25; }
+  .sfa .sfa-plate { fill:var(--paper); }
+  /* what the decision reads, the same material as the profile that bounds it */
+  .sfa .sfa-ctx { fill:var(--wash); }
+  .sfa .sfa-deny, .sfa .sfa-dash { stroke-dasharray:5 4; }
+  .sfa .sfa-zone { fill:var(--wash); stroke:var(--fig-rule); stroke-width:1.25; }
+  .sfa .sfa-doc { fill:var(--wash); stroke:var(--fig-rule); stroke-width:1.25; }
+  .sfa .sfa-ear { fill:var(--fig-hair); stroke:var(--fig-rule); stroke-width:1.25;
+    stroke-linejoin:round; }
+  .sfa .sfa-wire { fill:none; stroke:var(--fig-faint); stroke-width:1.35; }
+  .sfa .sfa-stop { stroke-width:2.5; }
+  .sfa .sfa-mk { fill:var(--fig-faint); }
+  /* the core path, heavier than the rest: the agent's requests to the proxy, its
+     proposal, trusted context into the decision, and the authorized scope */
+  .sfa .sfa-main { stroke:var(--fig-soft); stroke-width:1.9; }
+  .sfa .sfa-mk-main { fill:var(--fig-soft); }
+  .sfa .sfa-dot { fill:var(--fig-soft); }
+  .sfa .sfa-ico { fill:var(--fig-soft); }
+  /* what is enforced outside the agent's loop */
+  .sfa .sfa-b { stroke:var(--fig-accent); stroke-width:1.5; }
+  .sfa .sfa-badge circle { fill:var(--fig-accent); }
+  .sfa .sfa-badge text { font-family:var(--mono); font-weight:600; fill:var(--paper); }
+  /* a boundary's mark as a ring: the proxy enforces the authorization
+     service's decisions as well as the network's */
+  .sfa .sfa-badge.sfa-ring circle { fill:var(--paper); stroke:var(--fig-accent); stroke-width:1.5; }
+  .sfa .sfa-badge.sfa-ring text { fill:var(--fig-accent); }
+  /* the record reads as significant: a heavier rule in ink, its seal (kept
+     under the boundaries' weight plus a little, so in dark it doesn't
+     outweigh the decision) */
+  .sfa .sfa-rec { fill:var(--wash); stroke:var(--fig-ink); stroke-width:1.6; }
+  .sfa .sfa-ico-rec { fill:var(--fig-ink); }
+  /* The boundaries' outlines draw in once as the drawing comes into view,
+     then turn the accent, as they do in the talk (static/js/draw.js sets
+     .is-armed, then .is-drawn), one after another in the paper's order:
+     data-k is each one's number. Screens only and only with motion allowed;
+     everywhere else, and without the script, the drawing is simply there,
+     finished. The words never wait for the lines. */
+  @media screen and (prefers-reduced-motion:no-preference) {
+    .sfa.is-armed .sfa-b { stroke-dasharray:1; stroke-dashoffset:1; stroke:var(--fig-rule); }
+    .sfa.is-drawn .sfa-b { animation:sfa-draw .9s ease-out both; }
+    .sfa.is-drawn .sfa-b[data-k="1"] { animation-delay:.15s; }
+    .sfa.is-drawn .sfa-b[data-k="2"] { animation-delay:.3s; }
+    .sfa.is-drawn .sfa-b[data-k="3"] { animation-delay:.45s; }
+    .sfa.is-drawn .sfa-b[data-k="4"] { animation-delay:.6s; }
+    @keyframes sfa-draw {
+      0% { stroke-dasharray:1; stroke-dashoffset:1; stroke:var(--fig-rule); }
+      70% { stroke-dasharray:1; stroke-dashoffset:0; stroke:var(--fig-rule); }
+      100% { stroke-dasharray:1; stroke-dashoffset:0; stroke:var(--fig-accent); }
+    }
+  }
+</style>
+</head>
+<body>
+
+<a class="skip" href="#main">Skip to content</a>
+
+{{ partial "event-bar.html" . }}
+
+<nav class="utility" aria-label="Document">
+  <div class="in">
+    {{ partial "menu-chrome.html" . }}
+    <details class="menu nav-menu">
+      <summary aria-label="Site menu">{{ partial "icons/list.svg" . }}</summary>
+      <ul class="dd left">
+        <li><a href="{{ .Site.Params.repo }}">Source</a></li>
+        <li><a href="{{ .Site.Params.repo }}/issues">Comment</a></li>
+        <li><a href="{{ .Site.Params.repo }}/blob/main/CHANGELOG.md">Changelog</a></li>
+        <li><a href="{{ .Site.Params.repo }}/blob/main/GOVERNANCE.md">Governance</a></li>
+        {{ with .Site.Params.slack }}<li><a href="{{ . }}">{{ partial "icons/slack-logo.svg" $ }}Slack</a></li>{{ end }}
+      </ul>
+    </details>
+    <span class="crumb"><a class="mast" href="/">Agent Baseline</a>
+      <span class="sep">/</span> {{ partial "ra-link.html" . }}</span>
+    {{/* The bar's link to this page ends the crumb, as the current page;
+         the Artifacts menu takes the bar's right-hand anchor. */}}
+    <span class="right"></span>
+    {{- if and (not $isIndex) (fileExists (printf "static/%s" $ra.pdf)) }}
+    <a class="dl-btn dock" href="/{{ $ra.pdf }}" download hidden>{{ partial "icons/file-pdf.svg" $ }}Whitepaper PDF</a>
+    {{- end }}
+    {{ partial "artifacts-menu.html" . }}
+    {{/* No version chip either. The other pages' chip is the baseline's
+         version, and here, above the paper's own version, it read as the
+         paper's. The footer states it with its name: "Agent Baseline · v…". */}}
+    {{/* aria-pressed is corrected by theme.js as soon as the body parses — the
+         head script resolves the theme before this element exists, so the
+         served value is a placeholder and never the source of truth. */}}
+    <button class="themebtn" aria-label="Switch between light and dark theme"
+            aria-pressed="false">
+      <span class="tb-sun">{{ partial "icons/sun.svg" . }}</span>
+      <span class="tb-moon">{{ partial "icons/moon.svg" . }}</span>
+    </button>
+  </div>
+</nav>
+
+<div class="sheet">
+<main class="page" id="main" tabindex="-1">
+{{- if $isIndex }}
+  {{- /* The index of the series: a title block in the papers' own form, then
+         one entry per paper, newest first. It is deliberately short. Each
+         paper's page teaches what that paper teaches; this page only says
+         which papers there are, what each one is about, and where to read it.
+         Every field comes from the paper's [params.<name>] block, so a paper
+         joins the index by existing. */ -}}
+  <header class="titleblock wide">
+    <div class="tb-top">
+      <p class="status">{{ .Params.kicker }}</p>
+    </div>
+    <h1>Reference architectures</h1>
+    <p class="subtitle">{{ .Params.subtitle }}</p>
+  </header>
+
+  <div class="prose">
+    {{ .Params.opening | markdownify }}
+  </div>
+
+  <ol class="ra-list">
+  {{- range $i := seq (len .Site.Params.refarchs.order) 1 }}
+  {{- $key := index $.Site.Params.refarchs.order (sub $i 1) }}
+  {{- with index $.Site.Params $key }}
+    <li>
+      <p class="ra-when"><span class="k">{{ if partial "ra-new.html" $key }}New · {{ end }}{{ .published }}</span></p>
+      <h2><a href="/reference-architecture/{{ .slug }}">{{ .title }}</a></h2>
+      {{/* cardDesc where the paper has one: the index has room for a
+           longer line than a meta description may run to. */}}
+      <p class="ra-sum">{{ .cardDesc | default .desc }}</p>
+      <p class="ctas">
+        <a href="/reference-architecture/{{ .slug }}">Read the page<span class="sr-only">: {{ .title }}</span></a>&nbsp;·
+        {{ if fileExists (printf "static/%s" .pdf) }}<a href="/{{ .pdf }}">Download the PDF<span class="sr-only"> ({{ .title }})</span></a>&nbsp;· {{ end }}
+        <a href="{{ $.Site.Params.repo }}/issues/new?template={{ .template }}">Share feedback<span class="sr-only"> ({{ .title }})</span></a>
+      </p>
+    </li>
+  {{- end }}
+  {{- end }}
+  </ol>
+
+  <div class="prose after-fig">
+    {{ .Params.closing | markdownify }}
+  </div>
+{{- else }}
+  {{- $sf := $ra }}
+  {{- $bd := $bdData }}
+  {{- if ne (len $bd.boundaries) $ra.boundaryCount }}{{ errorf "%s/boundaries.yaml: `boundaries` must list the paper's %d security boundaries, and lists %d" $src $ra.boundaryCount (len $bd.boundaries) }}{{ end }}
+  {{- $lvData := index hugo.Data (printf "%slevels" $D) }}
+  {{- if not $lvData }}{{ errorf "%s/levels.yaml is not mounted as data/%slevels.yaml (hugo.toml)" $src $D }}{{ end }}
+  {{- $levels := $lvData.levels }}
+  {{- /* How many captioned drawings this page ends up with: the boundaries
+         figure, unless the paper has a page drawing of its own, which goes
+         uncaptioned, plus one for each level that carries a figure. One
+         drawing gets no "Figure N" label — see ra-figure.html. */}}
+  {{- $figures := add (cond $ra.pageDrawing 0 1) (len (where $levels "figure" "!=" nil)) }}
+  {{- $numbered := gt $figures 1 }}
+  {{- if ne (len $levels) $ra.levelCount }}{{ errorf "%s/levels.yaml: `levels` must list the paper's %d levels of autonomy, and lists %d" $src $ra.levelCount (len $levels) }}{{ end }}
+
+  <header class="titleblock wide">
+    {{/* The name is "reference architecture"; the subject is said in the
+         kicker and the subtitle rather than made the title, so the papers
+         read as the baseline and the papers built on it, not as a shelf of
+         brands. Under the title, the document's title block: what it builds
+         on, its subject, its version, and where the paper stands. The kicker,
+         the subtitle and the subject are the page's own words, from the
+         content file's front matter. */}}
+    <div class="tb-top">
+      <p class="status">{{ .Params.kicker }}</p>
+      {{- if fileExists (printf "static/%s" $sf.pdf) }}
+      <a class="dl-btn" id="dl-paper" href="/{{ $sf.pdf }}" download>{{ partial "icons/file-pdf.svg" . }}Whitepaper PDF</a>
+      {{- end }}
+    </div>
+    <h1>Reference architecture</h1>
+    {{/* The paper's own short title, under the page's name, so a search finds
+         it by the name it is cited under. */}}
+    <p class="subtitle">{{ .Params.subtitle }}</p>
+    <dl class="tb">
+      <div class="cell"><dt>Builds on</dt><dd><a href="/controls">Agent Baseline’s six outcomes</a></dd></div>
+      <div class="cell"><dt>Subject</dt><dd>{{ .Params.subject }}</dd></div>
+      <div class="cell"><dt>Version</dt><dd>{{ $sf.version }} · {{ $sf.published }}</dd></div>
+      <div class="cell"><dt>Status</dt><dd>Open for comment{{ with $sf.commentsUntil }} until {{ . }}{{ end }}</dd></div>
+    </dl>
+  </header>
+
+  <div class="prose">
+    {{/* The page's own opening, not the homepage's line: what the subject is
+         and what this architecture does about it. */}}
+    {{ .Params.opening | markdownify }}
+  </div>
+
+  <h2 id="boundaries">{{ .Params.boundariesHeading }}</h2>
+  <div class="prose">
+    {{/* What the paper teaches first: the agent keeps its room to work, and
+         what it can actually do is enforced outside its own decisions. */}}
+    {{ .Params.boundariesLead | markdownify }}
+  </div>
+  {{ partial "ra-boundaries.html" (dict "boundaries" $bd.boundaries "source" (printf "%s/boundaries.yaml" $src)) }}
+  {{- if not (and $bd.figure $bd.figure.n $bd.figure.caption) }}{{ errorf "%s/boundaries.yaml: `figure` needs n and caption" $src }}{{ end }}
+  {{- /* A drawing of the boundaries under the list. Where the paper has a
+         drawing made for the page (the software factory's, from the talk
+         deck), it goes uncaptioned, because the paper's own figure of the
+         same thing is in the PDF; where it has none, the paper's own figure
+         goes in, captioned and numbered as the PDF numbers it. */}}
+  {{- if $ra.pageDrawing }}
+  {{ partial "sf-architecture.html" (dict "n" $bd.figure.n) }}
+  {{- else }}
+  {{ partial "ra-figure.html" (dict "prefix" $D "n" $bd.figure.n "caption" $bd.figure.caption "number" $numbered) }}
+  {{- end }}
+  <div class="prose after-fig">
+    {{/* One moment from the paper that shows the separation at work. */}}
+    {{ .Params.afterFigure | markdownify }}
+  </div>
+  {{- if $sf.showLevels }}
+  <h2 id="levels">{{ .Params.levelsHeading }}</h2>
+  <div class="prose">
+    {{/* The paper's claim, plainly: who decides the next step changes; the
+         boundaries don't. */}}
+    {{ .Params.levelsLead | markdownify }}
+  </div>
+  {{ partial "ra-levels.html" (dict "levels" $levels "prefix" $D "source" (printf "%s/levels.yaml" $src) "label" .Params.levelsHeading "number" $numbered) }}
+  {{- end }}
+  <h2 id="paper">Read the paper</h2>
+  <div class="prose">
+    {{/* Why to read the paper, not a list of its contents. */}}
+    {{ .Params.paperLead | markdownify }}
+    <p class="ctas">
+      {{ if fileExists (printf "static/%s" $sf.pdf) }}<a class="primary" href="/{{ $sf.pdf }}">Read the paper (PDF)</a>&nbsp;· {{ end }}
+      {{ if fileExists (printf "%s/%s" $sf.source $sf.paper) }}<a href="{{ .Site.Params.repo }}/blob/main/{{ $sf.source }}/{{ $sf.paper }}?plain=1">Source on GitHub</a>&nbsp;· {{ end }}
+      <a href="{{ .Site.Params.repo }}/issues/new?template={{ $sf.template }}">Share feedback</a>
+    </p>
+  </div>
+
+  <h2 id="authors">Who wrote it</h2>
+  <div class="prose">
+    {{- /* The paper's byline, in surname order. Only confirmed people
+           render; the yaml's statement when none has. The homepage names
+           them too, under the baseline's byline, in a sentence of its own. */ -}}
+    {{- with index hugo.Data (printf "%scontributors" $D) }}
+    {{- $people := . }}
+    {{- $sfa := sort (where .contributors "confirmed" true) "sortkey" }}
+    {{- with $sfa }}
+    <p>Drafted by&#32;
+    {{- partial "byline-names.html" (dict "people" . "serial" true "source" (printf "%s/contributors.yaml" $src)) }}.</p>
+    {{- /* The paper's acknowledgement, where it has one. */ -}}
+    {{- with $people.thanks }}
+    <p>{{ . }}</p>
+    {{- end }}
+    {{- else }}
+    <p>{{ .statement }}</p>
+    {{- end }}
+    {{- else }}
+    {{- errorf "%s/contributors.yaml is not mounted — the page would be silent about authorship" $src }}
+    {{- end }}
+  </div>
+
+{{- end }}
+</main>
+
+<footer>
+  <span>Prose and figures CC BY 4.0 · schemas Apache-2.0 ·
+  <a href="{{ .Site.Params.repo }}">github.com/agentbaseline</a></span>
+  <span class="sig">Agent Baseline · v{{ .Site.Params.version }}</span>
+</footer>
+
+</div>
+</body>
+</html>

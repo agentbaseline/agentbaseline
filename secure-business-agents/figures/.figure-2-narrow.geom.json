@@ -1,0 +1,183 @@
+{
+ "W": 376,
+ "H": 576,
+ "shapes": [
+  {
+   "tag": "untrusted",
+   "kind": "card",
+   "x": 18,
+   "y": 18,
+   "w": 164,
+   "h": 66,
+   "solid": true,
+   "sw": 1
+  },
+  {
+   "tag": "supply",
+   "kind": "guard",
+   "x": 194,
+   "y": 18,
+   "w": 164,
+   "h": 66,
+   "solid": true,
+   "sw": 1.25
+  },
+  {
+   "tag": "badgesupply",
+   "kind": "badge",
+   "x": 186,
+   "y": 10,
+   "w": 16,
+   "h": 16,
+   "solid": true
+  },
+  {
+   "tag": "containment",
+   "kind": "guardzone",
+   "x": 18,
+   "y": 116,
+   "w": 340,
+   "h": 150,
+   "solid": false,
+   "sw": 1.25
+  },
+  {
+   "tag": "badgecontainment",
+   "kind": "badge",
+   "x": 10,
+   "y": 108,
+   "w": 16,
+   "h": 16,
+   "solid": true
+  },
+  {
+   "tag": "agent",
+   "kind": "agent",
+   "x": 34,
+   "y": 174,
+   "w": 308,
+   "h": 76,
+   "solid": true,
+   "sw": 1
+  },
+  {
+   "tag": "identity",
+   "kind": "guard",
+   "x": 18,
+   "y": 306,
+   "w": 340,
+   "h": 66,
+   "solid": true,
+   "sw": 1.25
+  },
+  {
+   "tag": "badgeidentity",
+   "kind": "badge",
+   "x": 10,
+   "y": 298,
+   "w": 16,
+   "h": 16,
+   "solid": true
+  },
+  {
+   "tag": "business",
+   "kind": "card",
+   "x": 18,
+   "y": 404,
+   "w": 340,
+   "h": 52,
+   "solid": true,
+   "sw": 1
+  },
+  {
+   "tag": "observability",
+   "kind": "guard",
+   "x": 18,
+   "y": 488,
+   "w": 340,
+   "h": 66,
+   "solid": true,
+   "sw": 1.25
+  },
+  {
+   "tag": "badgeobservability",
+   "kind": "badge",
+   "x": 10,
+   "y": 480,
+   "w": 16,
+   "h": 16,
+   "solid": true
+  }
+ ],
+ "links": [
+  {
+   "tag": "untrusted-containment",
+   "kind": "flow",
+   "pts": [
+    [
+     100,
+     84
+    ],
+    [
+     100,
+     116
+    ]
+   ],
+   "head": true,
+   "group": null,
+   "free": false
+  },
+  {
+   "tag": "supply-containment",
+   "kind": "flow",
+   "pts": [
+    [
+     276,
+     84
+    ],
+    [
+     276,
+     116
+    ]
+   ],
+   "head": true,
+   "group": null,
+   "free": false
+  },
+  {
+   "tag": "containment-identity",
+   "kind": "grant",
+   "pts": [
+    [
+     328,
+     266
+    ],
+    [
+     328,
+     306
+    ]
+   ],
+   "head": true,
+   "group": null,
+   "free": false
+  },
+  {
+   "tag": "identity-business",
+   "kind": "grant",
+   "pts": [
+    [
+     188,
+     372
+    ],
+    [
+     188,
+     404
+    ]
+   ],
+   "head": true,
+   "group": null,
+   "free": false
+  }
+ ],
+ "margin": 8
+}

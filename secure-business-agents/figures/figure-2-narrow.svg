@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 376 576" width="376" height="576" role="img" aria-labelledby="ba2n-t ba2n-d">
+  <title id="ba2n-t">Every boundary sits outside the agent</title>
+  <desc id="ba2n-d">One agent, untrusted and holding no secrets, sits inside containment. Untrusted content and the agentic supply chain reach it from the left, the supply chain admitting only approved sources. On the right, identity and access checks policy on every request and attaches a scoped credential before anything reaches the business systems. Across the foot, observability keeps one record per run, outside the agent's reach.</desc>
+  <rect width="376" height="576" fill="#FFFFFF"/>
+  <defs><marker id="ba2n-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#797D79"/></marker><marker id="ba2n-g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#5A7A00"/></marker></defs>
+  <g transform="translate(8 8)">
+  <rect x="10.5" y="10.5" width="163" height="65" rx="4" fill="none" stroke="#8F8A7C" stroke-width="1"/>
+  <text x="20" y="31" font-family="Figtree,'Avenir Next','Helvetica Neue',sans-serif" font-size="12.5" fill="#1A1C1A" font-weight="600">Untrusted content</text>
+  <text x="20" y="47.0" font-family="'IBM Plex Serif',Charter,Georgia,serif" font-size="12.5" fill="#5A5E5A" font-weight="400">Email, tickets</text>
+  <rect x="186.5" y="10.5" width="163" height="65" rx="4" fill="none" stroke="#5A7A00" stroke-width="1.25"/>
+  <circle cx="186" cy="10" r="8" fill="#5A7A00"/>
+  <text x="182.7" y="13.9" font-family="'IBM Plex Mono',ui-monospace,'SF Mono',Menlo,Consolas,monospace" font-size="12.5" fill="#FFFFFF" font-weight="600">2</text>
+  <text x="196" y="31" font-family="Figtree,'Avenir Next','Helvetica Neue',sans-serif" font-size="12.5" fill="#1A1C1A" font-weight="600">Agentic supply</text>
+  <text x="196" y="46" font-family="Figtree,'Avenir Next','Helvetica Neue',sans-serif" font-size="12.5" fill="#1A1C1A" font-weight="600">chain</text>
+  <text x="196" y="62.0" font-family="'IBM Plex Serif',Charter,Georgia,serif" font-size="12.5" fill="#5A5E5A" font-weight="400">Approved sources</text>
+  <rect x="10.5" y="108.5" width="339" height="149" rx="4" fill="none" stroke="#5A7A00" stroke-width="1.25" stroke-dasharray="5 4"/>
+  <circle cx="10" cy="108" r="8" fill="#5A7A00"/>
+  <text x="6.7" y="111.9" font-family="'IBM Plex Mono',ui-monospace,'SF Mono',Menlo,Consolas,monospace" font-size="12.5" fill="#FFFFFF" font-weight="600">1</text>
+  <text x="20" y="129" font-family="Figtree,'Avenir Next','Helvetica Neue',sans-serif" font-size="12.5" fill="#1A1C1A" font-weight="600">Containment</text>
+  <text x="20" y="145" font-family="'IBM Plex Serif',Charter,Georgia,serif" font-size="12.5" fill="#5A5E5A" font-weight="400">Sandbox, approved egress</text>
+  <rect x="26.5" y="166.5" width="307" height="75" rx="4" fill="#F1F2EC" stroke="#8F8A7C" stroke-width="1"/>
+  <text x="36" y="187" font-family="Figtree,'Avenir Next','Helvetica Neue',sans-serif" font-size="12.5" fill="#1A1C1A" font-weight="600">Agent</text>
+  <text x="36" y="203.0" font-family="'IBM Plex Serif',Charter,Georgia,serif" font-size="12.5" fill="#5A5E5A" font-weight="400">Untrusted</text>
+  <text x="36" y="217.5" font-family="'IBM Plex Serif',Charter,Georgia,serif" font-size="12.5" fill="#5A5E5A" font-weight="400">holds no secrets</text>
+  <rect x="10.5" y="298.5" width="339" height="65" rx="4" fill="none" stroke="#5A7A00" stroke-width="1.25"/>
+  <circle cx="10" cy="298" r="8" fill="#5A7A00"/>
+  <text x="6.7" y="301.9" font-family="'IBM Plex Mono',ui-monospace,'SF Mono',Menlo,Consolas,monospace" font-size="12.5" fill="#FFFFFF" font-weight="600">3</text>
+  <text x="20" y="319" font-family="Figtree,'Avenir Next','Helvetica Neue',sans-serif" font-size="12.5" fill="#1A1C1A" font-weight="600">Identity and access</text>
+  <text x="20" y="335.0" font-family="'IBM Plex Serif',Charter,Georgia,serif" font-size="12.5" fill="#5A5E5A" font-weight="400">Checks policy on every request</text>
+  <text x="20" y="349.5" font-family="'IBM Plex Serif',Charter,Georgia,serif" font-size="12.5" fill="#5A5E5A" font-weight="400">attaches a scoped credential</text>
+  <rect x="10.5" y="396.5" width="339" height="51" rx="4" fill="none" stroke="#8F8A7C" stroke-width="1"/>
+  <text x="20" y="417" font-family="Figtree,'Avenir Next','Helvetica Neue',sans-serif" font-size="12.5" fill="#1A1C1A" font-weight="600">Business systems</text>
+  <text x="20" y="433.0" font-family="'IBM Plex Serif',Charter,Georgia,serif" font-size="12.5" fill="#5A5E5A" font-weight="400">CRM, finance, email</text>
+  <path d="M92 76 L92 108" fill="none" stroke="#797D79" stroke-width="1.1" marker-end="url(#ba2n-a)"/>
+  <path d="M268 76 L268 108" fill="none" stroke="#797D79" stroke-width="1.1" marker-end="url(#ba2n-a)"/>
+  <path d="M320 258 L320 298" fill="none" stroke="#5A7A00" stroke-width="1.25" stroke-dasharray="5 3" marker-end="url(#ba2n-g)"/>
+  <path d="M180 364 L180 396" fill="none" stroke="#5A7A00" stroke-width="1.25" stroke-dasharray="5 3" marker-end="url(#ba2n-g)"/>
+  <rect x="10.5" y="480.5" width="339" height="65" rx="4" fill="none" stroke="#5A7A00" stroke-width="1.25"/>
+  <circle cx="10" cy="480" r="8" fill="#5A7A00"/>
+  <text x="6.7" y="483.9" font-family="'IBM Plex Mono',ui-monospace,'SF Mono',Menlo,Consolas,monospace" font-size="12.5" fill="#FFFFFF" font-weight="600">4</text>
+  <text x="20" y="501" font-family="Figtree,'Avenir Next','Helvetica Neue',sans-serif" font-size="12.5" fill="#1A1C1A" font-weight="600">Observability</text>
+  <text x="20" y="517.0" font-family="'IBM Plex Serif',Charter,Georgia,serif" font-size="12.5" fill="#5A5E5A" font-weight="400">One record per run, outside</text>
+  <text x="20" y="531.5" font-family="'IBM Plex Serif',Charter,Georgia,serif" font-size="12.5" fill="#5A5E5A" font-weight="400">the agent's reach</text>
+  </g>
+  </svg>

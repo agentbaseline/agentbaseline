@@ -2,8 +2,15 @@ baseURL = "https://agentbaseline.org/"
 title = "Agent Baseline"
 locale = "en"
 
-# This site is two pages and a PDF. It has no taxonomies, no sections and no
-# feed, so the kinds that would invent them are switched off.
+# This site has no taxonomies and no feed, so the kinds that would invent them
+# are switched off.
+#
+# `section` is on, and it is on for exactly one section: the reference
+# architectures. /reference-architecture is that section's page — the index of
+# the series — and each paper is a page under it. It was off while there was
+# one paper and no section; turning it back on gives every section a list
+# page, and the only way to get another is to add another folder under
+# content/.
 #
 # Placement is load-bearing, not style. TOML has no closing delimiter: every
 # key after a [table] header belongs to that table until the next header. This
@@ -16,7 +23,7 @@ locale = "en"
 # `sitemap` and `404` are deliberately absent: the site ships its own templates
 # for both (layouts/sitemap.xml, layouts/404.html), and disabling either kind
 # would suppress the file Hugo needs to write.
-disableKinds = ["taxonomy", "term", "RSS", "section"]
+disableKinds = ["taxonomy", "term", "RSS"]
 
 # The site renders FROM the catalogue: whitepaper/controls.yaml is mounted
 # into Hugo's data tree, so the outcomes and their identifier ranges on the
@@ -36,6 +43,15 @@ disableKinds = ["taxonomy", "term", "RSS", "section"]
 [[module.mounts]]
   source = "software-factory/contributors.yaml"
   target = "data/sfcontributors.yaml"
+[[module.mounts]]
+  source = "secure-business-agents/boundaries.yaml"
+  target = "data/baboundaries.yaml"
+[[module.mounts]]
+  source = "secure-business-agents/levels.yaml"
+  target = "data/balevels.yaml"
+[[module.mounts]]
+  source = "secure-business-agents/contributors.yaml"
+  target = "data/bacontributors.yaml"
 [[module.mounts]]
   source = "layouts"
   target = "layouts"
@@ -120,12 +136,36 @@ disableKinds = ["taxonomy", "term", "RSS", "section"]
 # group names a date — the copy then says "open for comment" and no more.
 # The PDF is published and required (bin/papers.py): a missing PDF or manifest
 # fails bin/check-sf-pdf, and so does one that isn't the build of this source.
+# ── The reference architectures ─────────────────────────────────────────────
+# A series now, not one paper. `order` is the order the index at
+# /reference-architecture lists them in, newest last, and each name is a
+# [params.<name>] block below. Every reference architecture page reads its own
+# block through that name (content/reference-architecture/<slug>.md sets
+# `paper`), so adding a fourth paper is a block, three mounts and a content
+# file — not a template change. `dataPrefix` names its mounted YAML
+# (sfboundaries, balevels, …); `slug` is the last segment of its address.
+[params.refarchs]
+  order = ["softwareFactory", "secureBusinessAgents"]
+
 [params.softwareFactory]
+  slug          = "software-factory"
+  dataPrefix    = "sf"
+  # The paper's full title and the sentence the social card and the page's
+  # <meta name="description"> carry. check-copy holds the title to the paper.
+  title         = "The Secure Software Factory: A Reference Architecture"
+  # The name it is cited under, for the places a full title will not fit:
+  # the Artifacts menu's PDF row and the page's subtitle.
+  short         = "Secure Software Factory"
+  desc          = "Four security boundaries for software factories, where AI agents turn tickets into tested code, enforced outside the agent at every level of autonomy. Built on Agent Baseline."
+  # How many of each the paper has. The page refuses to render a count that
+  # does not match the mounted YAML, so a paper cannot quietly lose a level.
+  boundaryCount = 4
+  levelCount    = 3
   # The homepage's one line about the second paper, in its section after the
   # baseline's own paper. The paper's page writes its own opening. Keep it
   # shorter than the white paper's line above it (19 words) and on one line
   # at the 680px measure, so the section stays smaller than the baseline's.
-  summary       = "The Secure Software Factory applies Agent Baseline to agents that ship code."
+  summary       = "The Secure Software Factory applies it to agents that ship code."
   # The paper's own front matter (software-factory.md, line 3: "Version 1,
   # October 13, 2026"). The page's title block states them; check-copy holds
   # them to the paper.
@@ -149,6 +189,46 @@ disableKinds = ["taxonomy", "term", "RSS", "section"]
   # The levels band: the paper's level names, figures and captions, with one
   # sentence per level written for the page (software-factory/levels.yaml).
   # Set false and the band leaves in one line.
+  showLevels    = true
+  # This paper has a drawing of the boundaries made for the page, from the
+  # talk deck (layouts/partials/sf-architecture.html). It goes in uncaptioned,
+  # because the paper's own figure of the same thing is in the PDF. A paper
+  # without one leaves this out and the page inlines the paper's own figure,
+  # captioned and numbered as the PDF numbers it.
+  pageDrawing   = true
+
+[params.secureBusinessAgents]
+  slug          = "secure-business-agents"
+  dataPrefix    = "ba"
+  title         = "Secure Business Agents: A Reference Architecture"
+  short         = "Secure Business Agents"
+  # Meta and og:description, from the launch copy doc. cardDesc is the same
+  # doc's longer wording for the index card, where there is room for it.
+  desc          = "Four security boundaries for agents a business runs to do work in its systems of record, enforced outside the agent at every maturity level. Built on Agent Baseline."
+  cardDesc      = "Four security boundaries for agents a business runs to do work in its systems of record, for the people, teams, and functions that use them. Enforced outside the agent at every maturity level. Built on Agent Baseline."
+  boundaryCount = 4
+  # This paper counts its levels from 0, so four entries cover Levels 0 to 3.
+  # The page reads each entry's `n` and never assumes the index is the level.
+  levelCount    = 4
+  summary       = "Secure Business Agents applies it to agents a business runs to do work in its systems of record, such as a CRM, ERP, HRIS, and email."
+  # The paper's own front matter (secure-business-agents.md, line 3).
+  version       = "1"
+  published     = "21 December 2026"
+  pdf           = "secure-business-agents.pdf"
+  source        = "secure-business-agents"
+  paper         = "secure-business-agents.md"
+  template      = "secure-business-agents.yml"
+  commentsUntil = ""
+  # Not launched. Empty means the bar button never wears the accent plate for
+  # this paper; set it to a moment when the paper ships.
+  # The launch plate and the homepage's New, up for the two weeks after the
+  # paper ships on 21 December. Compared at build time, like the software
+  # factory's, and with the New York offset for the same reason (a bare date
+  # is midnight UTC, 7 pm the evening before in New York). January is EST, so
+  # this is -05:00 where the software factory's October date is -04:00. The
+  # site does not rebuild on its own: redeploy on or after 4 January or the
+  # plate stays up.
+  launchUntil   = "2027-01-04T00:00:00-05:00"
   showLevels    = true
 
 # Thanked on the homepage under the bylines, sorted by name there. Each mark is

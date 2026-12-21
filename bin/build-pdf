@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
-"""Render a paper's PDF: static/whitepaper.pdf by default, or the reference architecture.
+"""Render a paper's PDF: static/whitepaper.pdf by default, or a reference architecture.
 
-    python3 bin/build-pdf                              # the white paper
-    python3 bin/build-pdf --paper software-factory     # the reference architecture
+    python3 bin/build-pdf                                   # the white paper
+    python3 bin/build-pdf --paper software-factory          # a reference architecture
+    python3 bin/build-pdf --paper secure-business-agents    # the next one in the series
 
 Markdown -> HTML via pandoc, paginated by Paged.js, printed by Chrome.
 Deliberately not LaTeX: the PDF embeds the site's own woff2 files, so the page,
@@ -42,25 +43,30 @@ Two properties this script owes its callers, both learned the hard way:
     which is what lets the question be asked in CI on every pull request rather
     than remembered by whoever last touched the paper.
 
-The second paper
-────────────────
-`--paper software-factory` renders software-factory/software-factory.md to
-static/software-factory.pdf, through the same pandoc, the same fonts, the same
-Paged.js and the same print script, so the two PDFs are siblings rather than two
-documents that resemble each other. What differs is only what the second paper
-is: a reference architecture that applies Agent Baseline. Its cover is set like
-a drawing's title block (what it builds on, its subject, its version and date,
-all from its own front matter), its running head names Agent Baseline first, the
-way the site's crumb does, and its figure captions are ruled datum rows. It
-appends no catalogue: it maps to the controls in prose and tables.
+The reference architectures
+───────────────────────────
+`--paper <name>` renders <name>/<name>.md to static/<name>.pdf, through the same
+pandoc, the same fonts, the same Paged.js and the same print script, so the PDFs
+are siblings rather than documents that resemble each other. What differs is
+only what each paper is: a reference architecture that applies Agent Baseline.
+Its cover is set like a drawing's title block (what it builds on, its subject,
+its version and date, all from its own front matter), its running head names
+Agent Baseline first, the way the site's crumb does, and its figure captions are
+ruled datum rows. It appends no catalogue: it maps to the controls in prose and
+tables.
 
-The white paper's output must not move when this script changes for the second
-paper. Everything the second paper adds is reached only through its own builder
-and its own stylesheet; the white paper's document is assembled from the same
-strings as before. Prove it after any change here: build the white paper with
-`--out` before and after, on the browser its manifest records, and compare the
-two files byte for byte — and the two .build/paper.html documents, which must
-match too.
+One builder renders all of them (build_refarch). The two phrases that say what a
+paper applies Agent Baseline to come from its page on the site, and its byline is
+checked against its own consent record; both paths are in papers.py. So adding a
+reference architecture is a row in that table, not a branch here.
+
+The white paper's output must not move when this script changes for another
+paper. Everything the reference architectures add is reached only through their
+own builder and their own stylesheet; the white paper's document is assembled
+from the same strings as before. Prove it after any change here: build the white
+paper with `--out` before and after, on the browser its manifest records, and
+compare the two files byte for byte — and the two .build/paper.html documents,
+which must match too.
 
 Four things the second paper needed that the first did not, each because the
 obvious rendering was wrong:
@@ -965,7 +971,30 @@ def sf_front_matter(md, src):
             "people": people}
 
 
-def sf_contributors(people):
+def page_phrases(path):
+    """The two phrases the cover shares with the paper's page on the site.
+
+    `kicker` ("Agent Baseline, applied to the software factory") is the cover's
+    mark and the PDF's /Subject; `subject` ("The software factory") is the cover's
+    Subject cell. Both live in the page's front matter, which is where a person
+    editing the words would look, and reading them here is what keeps the PDF
+    from saying one thing while the page says another.
+    """
+    if not path.exists():
+        sys.exit(f"{rel(path)} is missing; the cover takes its words from it.")
+    fm = record(path).read_text(encoding="utf-8").split("---")
+    if len(fm) < 3:
+        sys.exit(f"{rel(path)} has no front matter; the cover takes its words from it.")
+    out = []
+    for key in ("kicker", "subject"):
+        m = re.search(rf"^{key}:[ \t]*(.+?)[ \t]*$", fm[1], re.M)
+        if not m:
+            sys.exit(f"{rel(path)}: no `{key}` in the front matter; the cover prints it.")
+        out.append(m.group(1).strip().strip('"\''))
+    return out[0], out[1]
+
+
+def sf_contributors(people, path):
     """Refuse a byline that names anyone contributors.yaml has not confirmed.
 
     The byline is printed from the paper's own first lines, on the cover and in
@@ -978,9 +1007,10 @@ def sf_contributors(people):
     affiliation, or the build stops and says who.
 
     The file holds one entry per line, `- { name: …, affiliation: …, … }`, or the
-    white paper's block form; both are read.
+    white paper's block form; both are read. `path` is the paper's own record
+    (papers.py), so a second reference architecture is checked against its own
+    contributors rather than the software factory's.
     """
-    path = ROOT / "software-factory" / "contributors.yaml"
     if not path.exists():
         sys.exit(f"{rel(path)} is missing; the byline cannot be checked against it.")
     text = record(path).read_text(encoding="utf-8")
@@ -1237,11 +1267,17 @@ def sf_glossary(body):
     return body, terms
 
 
-def build_software_factory(paper, draft):
+def build_refarch(paper, draft):
+    """Render a reference architecture. Every one of them prints the same cover,
+    the same type and the same rules; what differs is the paper, its consent
+    record, and the two phrases that say what it applies Agent Baseline to. Those
+    two come from the paper's page on the site (papers.py's `page`), so the cover
+    and the page cannot drift apart, and the page is recorded as a build input."""
     src = paper["src"]
     md = record(src).read_text(encoding="utf-8")
     fm = sf_front_matter(md, src)
-    sf_contributors(fm["people"])
+    sf_contributors(fm["people"], paper["contributors"])
+    kicker, subject = page_phrases(paper["page"])
     body = pandoc(md, paper["work"])
 
     # The title, the version line and the byline are the cover's. Each must be
@@ -1267,6 +1303,13 @@ def build_software_factory(paper, draft):
     toc = contents(body)
     toc_html = contents_html(toc)
     FONTS = fonts()
+
+    # The page's kicker opens with "Agent Baseline"; the cover sets those two
+    # words in their own span, so it prints the rest.
+    if not kicker.startswith("Agent Baseline"):
+        sys.exit(f"{rel(paper['page'])}: `kicker` must start with \"Agent Baseline\" — "
+                 f"the cover prints those two words itself. Got {kicker!r}.")
+    kicker_tail = kicker[len("Agent Baseline"):]
 
     date = f"{fm['date'].day} {fm['date']:%B %Y}"
     running = fm["title"].partition(": ")[0].replace("\\", "\\\\").replace('"', '\\"')
@@ -1306,12 +1349,12 @@ def build_software_factory(paper, draft):
 </head><body>
 
 <section class="cover">
-  <p class="mark"><span class="parent">Agent Baseline</span>, applied to the software factory</p>{'''
+  <p class="mark"><span class="parent">Agent Baseline</span>{html.escape(kicker_tail)}</p>{'''
   <p class="draft">Draft · not for publication</p>''' if draft else ''}
   <h1 class="covertitle">{title_html}</h1>
   <dl class="tb">
     <div class="cell"><dt>Builds on</dt><dd>Agent Baseline</dd></div>
-    <div class="cell sep"><dt>Subject</dt><dd>The software factory</dd></div>
+    <div class="cell sep"><dt>Subject</dt><dd>{html.escape(subject)}</dd></div>
     <div class="cell sep"><dt>Version</dt><dd>{html.escape(fm["version"])}</dd></div>
     <div class="cell sep"><dt>Published</dt><dd>{date}</dd></div>
   </dl>
@@ -1337,15 +1380,17 @@ def build_software_factory(paper, draft):
         # bytes, so these are asked for here rather than made the default.
         "print_args": ["--outline",
                        "--meta", f"Author={', '.join(n for n, _ in fm['people'])}",
-                       "--meta", "Subject=Agent Baseline, applied to the software factory",
-                       "--meta", "Keywords=Agent Baseline; software factory; reference architecture; "
-                                 "AI agents; agent security"],
+                       "--meta", f"Subject={kicker}",
+                       "--meta", f"Keywords={paper['keywords']}"],
         "summary": f"{len(figs)} figures · {len(toc)} contents entries"
                    + (" · DRAFT" if draft else ""),
     }
 
 
-BUILDERS = {"whitepaper": build_whitepaper, "software-factory": build_software_factory}
+# Every paper but the white paper is a reference architecture and renders the
+# same way; the white paper has its own cover and its own rules.
+BUILDERS = {name: (build_whitepaper if name == "whitepaper" else build_refarch)
+            for name in PAPERS}
 
 
 def render(name, out, provenance, draft=False):
@@ -1504,7 +1549,7 @@ if __name__ == "__main__":
     # somewhere else entirely, so there is no window to lose it in.
     ap.add_argument("--out", type=pathlib.Path, default=None,
                     help="where to write the PDF (default: the paper's tracked artifact, "
-                         "static/whitepaper.pdf or static/software-factory.pdf)")
+                         "static/whitepaper.pdf or static/<paper>.pdf)")
     ap.add_argument("--provenance", type=pathlib.Path, default=None,
                     help="where to write the build manifest "
                          "(default: the paper's pdf.provenance.json, and only when "

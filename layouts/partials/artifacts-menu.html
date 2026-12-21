@@ -28,10 +28,15 @@
   <summary>Artifacts {{ partial "icons/caret-down.svg" . }}</summary>
   <ul class="dd">
     {{- /* Each PDF row is labelled by its paper's name, the baseline first:
-           the second paper is built on the baseline, not a peer of it. */}}
+           the reference architectures are built on the baseline, not peers of
+           it. After it they run in the series' order (params.refarchs.order),
+           and each row is named by the paper's own short name, which is the
+           page's subtitle and the name it is cited under. */}}
     {{ if fileExists "static/whitepaper.pdf" }}<li><a href="/whitepaper.pdf">{{ partial "icons/file-pdf.svg" . }}Agent Baseline (PDF)</a></li>{{ end }}
-    {{- with .Site.Params.softwareFactory }}
-    {{ if fileExists (printf "static/%s" .pdf) }}<li><a href="/{{ .pdf }}">{{ partial "icons/file-pdf.svg" $ }}Secure Software Factory (PDF)</a></li>{{ end }}
+    {{- range .Site.Params.refarchs.order }}
+    {{- with index $.Site.Params . }}
+    {{ if fileExists (printf "static/%s" .pdf) }}<li><a href="/{{ .pdf }}">{{ partial "icons/file-pdf.svg" $ }}{{ .short }} (PDF)</a></li>{{ end }}
+    {{- end }}
     {{- end }}
     <li><a href="{{ .Site.Params.repo }}/blob/main/whitepaper/controls.yaml">{{ partial "icons/file-code.svg" . }}controls.yaml</a></li>
     <li><a href="{{ .Site.Params.repo }}">{{ partial "icons/git-branch.svg" . }}repository</a></li>

@@ -1,0 +1,178 @@
+[
+ {
+  "tag": "untrusted.n0",
+  "x": 28,
+  "y": 29.25,
+  "w": 124.3125,
+  "h": 12.75,
+  "text": "Untrusted content"
+ },
+ {
+  "tag": "untrusted.g0",
+  "x": 28,
+  "y": 45.25,
+  "w": 100.62499999999999,
+  "h": 12.75,
+  "text": "Email, tickets"
+ },
+ {
+  "tag": "#supply",
+  "x": 190.7,
+  "y": 12.15,
+  "w": 7.512499999999999,
+  "h": 12.75,
+  "text": "2"
+ },
+ {
+  "tag": "supply.n0",
+  "x": 204,
+  "y": 29.25,
+  "w": 102.375,
+  "h": 12.75,
+  "text": "Agentic supply"
+ },
+ {
+  "tag": "supply.n1",
+  "x": 204,
+  "y": 44.25,
+  "w": 36.5625,
+  "h": 12.75,
+  "text": "chain"
+ },
+ {
+  "tag": "supply.g0",
+  "x": 204,
+  "y": 60.25,
+  "w": 114.99999999999999,
+  "h": 12.75,
+  "text": "Approved sources"
+ },
+ {
+  "tag": "#containment",
+  "x": 14.7,
+  "y": 110.15,
+  "w": 7.512499999999999,
+  "h": 12.75,
+  "text": "1"
+ },
+ {
+  "tag": "containment.n",
+  "x": 28,
+  "y": 127.25,
+  "w": 80.4375,
+  "h": 12.75,
+  "text": "Containment"
+ },
+ {
+  "tag": "containment.g",
+  "x": 28,
+  "y": 143.25,
+  "w": 172.49999999999997,
+  "h": 12.75,
+  "text": "Sandbox, approved egress"
+ },
+ {
+  "tag": "agent.n0",
+  "x": 44,
+  "y": 185.25,
+  "w": 36.5625,
+  "h": 12.75,
+  "text": "Agent"
+ },
+ {
+  "tag": "agent.g0",
+  "x": 44,
+  "y": 201.25,
+  "w": 64.68749999999999,
+  "h": 12.75,
+  "text": "Untrusted"
+ },
+ {
+  "tag": "agent.g1",
+  "x": 44,
+  "y": 215.75,
+  "w": 114.99999999999999,
+  "h": 12.75,
+  "text": "holds no secrets"
+ },
+ {
+  "tag": "#identity",
+  "x": 14.7,
+  "y": 300.15,
+  "w": 7.512499999999999,
+  "h": 12.75,
+  "text": "3"
+ },
+ {
+  "tag": "identity.n0",
+  "x": 28,
+  "y": 317.25,
+  "w": 138.9375,
+  "h": 12.75,
+  "text": "Identity and access"
+ },
+ {
+  "tag": "identity.g0",
+  "x": 28,
+  "y": 333.25,
+  "w": 215.62499999999997,
+  "h": 12.75,
+  "text": "Checks policy on every request"
+ },
+ {
+  "tag": "identity.g1",
+  "x": 28,
+  "y": 347.75,
+  "w": 201.24999999999997,
+  "h": 12.75,
+  "text": "attaches a scoped credential"
+ },
+ {
+  "tag": "business.n0",
+  "x": 28,
+  "y": 415.25,
+  "w": 117.0,
+  "h": 12.75,
+  "text": "Business systems"
+ },
+ {
+  "tag": "business.g0",
+  "x": 28,
+  "y": 431.25,
+  "w": 136.56249999999997,
+  "h": 12.75,
+  "text": "CRM, finance, email"
+ },
+ {
+  "tag": "#observability",
+  "x": 14.7,
+  "y": 482.15,
+  "w": 7.512499999999999,
+  "h": 12.75,
+  "text": "4"
+ },
+ {
+  "tag": "observability.n0",
+  "x": 28,
+  "y": 499.25,
+  "w": 95.0625,
+  "h": 12.75,
+  "text": "Observability"
+ },
+ {
+  "tag": "observability.g0",
+  "x": 28,
+  "y": 515.25,
+  "w": 194.06249999999997,
+  "h": 12.75,
+  "text": "One record per run, outside"
+ },
+ {
+  "tag": "observability.g1",
+  "x": 28,
+  "y": 529.75,
+  "w": 122.18749999999999,
+  "h": 12.75,
+  "text": "the agent's reach"
+ }
+]

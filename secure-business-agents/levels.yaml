@@ -1,0 +1,43 @@
+# The four maturity levels, as the page shows them. Source:
+# secure-business-agents.md, "Maturity levels" — the table there gives every
+# field: `n` and `name` from the first column split at its colon, `lead` from
+# Description, and `challenge` from New security challenge, word for word.
+#
+# This paper counts from 0, where the software factory's levels count from 1:
+# Level 0 is the state before the business has done anything, so the band opens
+# on a level that is a problem statement rather than an architecture. Templates
+# must read `n` and never assume the index is the level.
+#
+# No per-level figures. The software factory gives each level its own drawing;
+# this paper draws three figures and none of them is of a level, so the band is
+# text: each level shows its New security challenge instead. Draw one in
+# secure-business-agents/figures/build-figures.py first, then add it here.
+levels:
+  - n: 0
+    name: Scattered agents and tools
+    lead: Employees' own agents, unknown to IT, acting on their behalf.
+    challenge: >-
+      Discovery, because the business can't secure agents and tools it doesn't
+      know about.
+  - n: 1
+    name: Personal agents
+    lead: Agents and tools the company has approved, each acting for one employee.
+    challenge: >-
+      Keeping the agent within that person's access without unintended actions
+      or leaks.
+  - n: 2
+    name: Shared functional agents
+    lead: >-
+      Teams and functions share agents that start work from requests, schedules,
+      and events.
+    challenge: >-
+      Whose access the agent uses, shared memory leaking between users, and
+      approvals.
+  - n: 3
+    name: Autonomous enterprise
+    lead: >-
+      Agents across the organization start work on their own and hand it to each
+      other, while people oversee new work and designs.
+    challenge: >-
+      Keeping the agent's plans from becoming its permissions, the full
+      delegation chain, and earned autonomy.

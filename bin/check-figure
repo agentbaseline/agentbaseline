@@ -18,7 +18,7 @@ Run after every figure change. bin/snapshot does it automatically.
   bin/check-figure path/to/x.svg   any generated figure, by path (the box
                                    manifest .x.boxes.json sits beside it)
 
-A figure that is drawn in boxes — the software factory's — also writes
+A figure that is drawn in boxes — any reference architecture's — also writes
 .x.geom.json, its shapes and connectors, and is held to the checks such a
 figure needs on top of 1–4. They read only that manifest, so they cannot change
 what the first paper's figures are held to:
@@ -40,7 +40,7 @@ what the first paper's figures are held to:
  11. a boundary badge keeps 2 units clear of every other box's edge, so a
      number on one card never touches the card stacked above it
 """
-import json, math, re, sys, pathlib
+import json, math, re, sys, pathlib, tomllib
 
 HERE = pathlib.Path(__file__).resolve().parents[1] / "whitepaper"
 NAME = sys.argv[1] if len(sys.argv) > 1 and not sys.argv[1].startswith("-") else "figure-1"
@@ -166,13 +166,19 @@ if present:
                           f"ranges or none, not some")
 
 # 5–11. boxed figures only: geometry the text manifest cannot see.
-# A boxed figure (the software factory's) must carry its geometry manifest:
-# without it rules 5–11 have nothing to read, and a run of rules 1–4 alone
-# would print the same clean pass as the full check.
-BOXED = "software-factory" in SVG.parts and "figures" in SVG.parts
+# A boxed figure — every reference architecture's — must carry its geometry
+# manifest: without it rules 5–11 have nothing to read, and a run of rules 1–4
+# alone would print the same clean pass as the full check. Which folders those
+# are comes from hugo.toml's series, so a paper added there is held to the full
+# check from its first figure, with nothing to remember here.
+_root = pathlib.Path(__file__).resolve().parents[1]
+_params = tomllib.loads((_root / "hugo.toml").read_text(encoding="utf-8"))["params"]
+BOXED_DIRS = {_params[k]["source"] for k in _params["refarchs"]["order"]}
+BOXED = "figures" in SVG.parts and bool(BOXED_DIRS & set(SVG.parts))
 if BOXED and not GEOM.exists():
+    _paper = next(d for d in BOXED_DIRS if d in SVG.parts)
     errors.append(f"no geometry manifest ({GEOM.name}): a boxed figure is held to rules 5–11, "
-                  f"which read it — rebuild with software-factory/figures/build-figures.py")
+                  f"which read it — rebuild with {_paper}/figures/build-figures.py")
 
 if GEOM.exists():
     geom = json.loads(GEOM.read_text(encoding="utf-8"))
