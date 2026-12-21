@@ -20,10 +20,20 @@ rather than by product category.
 **The argument, in full: [agentbaseline.org](https://agentbaseline.org)**
 — why product categories do not map to the problem, and the three questions the six answer.
 
-Built on the baseline: [The Secure Software Factory: A Reference
-Architecture](https://agentbaseline.org/reference-architecture), version 1 (13 October 2026).
-It applies the baseline to AI agents that write and ship code: four security boundaries that
-hold at three levels of autonomy. Source in [`software-factory/`](software-factory/).
+Built on the baseline: the [reference
+architectures](https://agentbaseline.org/reference-architecture), which apply it to one kind
+of agent at a time.
+
+[The Secure Software Factory: A Reference
+Architecture](https://agentbaseline.org/reference-architecture/software-factory), version 1
+(13 October 2026). AI agents that write and ship code: four security boundaries that hold at
+three levels of autonomy. Source in [`software-factory/`](software-factory/).
+
+[Secure Business Agents: A Reference
+Architecture](https://agentbaseline.org/reference-architecture/secure-business-agents),
+version 1 (21 December 2026). The agents that run a business: four security boundaries that
+hold at four maturity levels. Source in
+[`secure-business-agents/`](secure-business-agents/).
 
 ## The six outcomes
 
@@ -90,23 +100,53 @@ authors have not yet met their own rule. Tracked as issue #1.
 | [`crosswalks/`](crosswalks/) | Mappings to NIST, ISO, OWASP and CIS — wanted, and better written from outside |
 | [`docs/decisions/`](docs/decisions/) | Decision records, including why identifiers carry no prefix |
 | [`bin/`](bin/) | Generators, and the checks that keep them honest |
-| `layouts/`, `content/` | The site, which renders from `controls.yaml` and `software-factory/` |
+| `layouts/`, `content/` | The site, which renders from `controls.yaml` and the papers' folders |
 
 ## Working on this
 
 Everything a reader sees is generated. Edit `controls.yaml`; never edit a derived file.
 
 ```sh
-python3 whitepaper/figures/build-figure-1.py      # the white paper's Figure 1, from controls.yaml
-python3 software-factory/figures/build-figures.py # the reference architecture's figures
-python3 bin/sync-figure-partial                   # theme-aware copies for the site, both papers
-node bin/build-architecture-drawing.mjs           # the reference architecture page's own drawing
-python3 bin/render-controls                       # CONTROLS.md
-hugo --gc --minify                                # the site, into public/
-python3 bin/build-pdf                             # the white paper's PDF, via pandoc and Chrome
-python3 bin/build-pdf --paper software-factory    # the reference architecture's PDF
-python3 bin/build-social                          # the white paper's 1200x630 card
-python3 bin/build-social --paper software-factory # the reference architecture's card
+python3 whitepaper/figures/build-figure-1.py             # the white paper's Figure 1, from controls.yaml
+python3 software-factory/figures/build-figures.py        # that paper's figures
+python3 secure-business-agents/figures/build-figures.py  # that paper's figures
+python3 bin/sync-figure-partial                          # theme-aware copies for the site, every paper
+node bin/build-architecture-drawing.mjs                  # the software factory page's own drawing
+python3 bin/render-controls                              # CONTROLS.md
+hugo --gc --minify                                       # the site, into public/
+python3 bin/build-pdf                                    # the white paper's PDF, via pandoc and Chrome
+python3 bin/build-pdf --paper software-factory           # a reference architecture's PDF
+python3 bin/build-social                                 # the white paper's 1200x630 card
+python3 bin/build-social --paper software-factory        # a reference architecture's card
+```
+
+A new reference architecture is a row in `params.refarchs.order` in `hugo.toml` and an
+entry in `bin/papers.py`. The templates, the checks, the sitemap, the Artifacts menu and
+the CI figure job all read the series from those two, so nothing else has a list to keep
+in step.
+
+### The PDF toolchain is pinned
+
+A PDF's bytes are a property of its source, its pandoc and its browser build. Each
+committed PDF records all three in its `pdf.provenance.json`, and rebuilding with anything
+else produces a different file for reasons that have nothing to do with the paper. Install
+the recorded pair and point `CHROME` at it:
+
+```sh
+npx --yes @puppeteer/browsers install chrome@150.0.7871.124 --path ~/.cache/agentbaseline-chrome
+```
+
+Today the white paper is built with pandoc 3.10.1 and Chrome for Testing 150, and the
+software factory with pandoc 3.10.1 and Chrome for Testing 155 — read `built_by` in each
+manifest rather than trusting this line, which is a copy. pandoc 3.10.1 is not what
+Homebrew installs; take the release from
+[jgm/pandoc](https://github.com/jgm/pandoc/releases/tag/3.10.1) and put its `bin` on `PATH`.
+With the right pair, a rebuild reproduces the committed PDF byte for byte, which is the
+check worth running after any change to `bin/build-pdf`:
+
+```sh
+CHROME="$HOME/.cache/agentbaseline-chrome/chrome/mac_arm-150.0.7871.124/chrome-mac-arm64/Google Chrome for Testing.app/Contents/MacOS/Google Chrome for Testing" \
+  python3 bin/build-pdf --out /tmp/a.pdf --provenance /tmp/a.json && cmp /tmp/a.pdf static/whitepaper.pdf
 ```
 
 These checks run in CI and are worth running before you push. Each one exists because

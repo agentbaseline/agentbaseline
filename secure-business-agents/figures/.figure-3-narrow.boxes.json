@@ -1,0 +1,202 @@
+[
+ {
+  "tag": "invite.n0",
+  "x": 28,
+  "y": 29.25,
+  "w": 109.6875,
+  "h": 12.75,
+  "text": "Calendar invite"
+ },
+ {
+  "tag": "invite.g0",
+  "x": 28,
+  "y": 45.25,
+  "w": 251.56249999999997,
+  "h": 12.75,
+  "text": "From outside the company; untrusted"
+ },
+ {
+  "tag": "sandbox.n",
+  "x": 28,
+  "y": 111.25,
+  "w": 51.1875,
+  "h": 12.75,
+  "text": "Sandbox"
+ },
+ {
+  "tag": "sandbox.g",
+  "x": 28,
+  "y": 127.25,
+  "w": 150.93749999999997,
+  "h": 12.75,
+  "text": "No credentials inside"
+ },
+ {
+  "tag": "agent.n0",
+  "x": 44,
+  "y": 169.25,
+  "w": 80.4375,
+  "h": 12.75,
+  "text": "Sales agent"
+ },
+ {
+  "tag": "agent.g0",
+  "x": 44,
+  "y": 185.25,
+  "w": 143.74999999999997,
+  "h": 12.75,
+  "text": "Acts for the account"
+ },
+ {
+  "tag": "agent.g1",
+  "x": 44,
+  "y": 199.75,
+  "w": 64.68749999999999,
+  "h": 12.75,
+  "text": "executive"
+ },
+ {
+  "tag": "registry.n0",
+  "x": 28,
+  "y": 307.25,
+  "w": 102.375,
+  "h": 12.75,
+  "text": "Skill registry"
+ },
+ {
+  "tag": "registry.g0",
+  "x": 28,
+  "y": 323.25,
+  "w": 114.99999999999999,
+  "h": 12.75,
+  "text": "Reviewed, pinned"
+ },
+ {
+  "tag": "registry.g1",
+  "x": 28,
+  "y": 337.75,
+  "w": 79.06249999999999,
+  "h": 12.75,
+  "text": "skills only"
+ },
+ {
+  "tag": "approver.n0",
+  "x": 208,
+  "y": 307.25,
+  "w": 51.1875,
+  "h": 12.75,
+  "text": "Account"
+ },
+ {
+  "tag": "approver.n1",
+  "x": 208,
+  "y": 322.25,
+  "w": 65.8125,
+  "h": 12.75,
+  "text": "executive"
+ },
+ {
+  "tag": "approver.g0",
+  "x": 208,
+  "y": 338.25,
+  "w": 129.37499999999997,
+  "h": 12.75,
+  "text": "Approves in Slack,"
+ },
+ {
+  "tag": "approver.g1",
+  "x": 208,
+  "y": 352.75,
+  "w": 107.81249999999999,
+  "h": 12.75,
+  "text": "and no one else"
+ },
+ {
+  "tag": "proxy.n0",
+  "x": 28,
+  "y": 429.25,
+  "w": 87.75,
+  "h": 12.75,
+  "text": "Egress proxy"
+ },
+ {
+  "tag": "proxy.g0",
+  "x": 28,
+  "y": 445.25,
+  "w": 194.06249999999997,
+  "h": 12.75,
+  "text": "Checks policy, adds the key"
+ },
+ {
+  "tag": "business.n0",
+  "x": 28,
+  "y": 527.25,
+  "w": 51.1875,
+  "h": 12.75,
+  "text": "CRM and"
+ },
+ {
+  "tag": "business.n1",
+  "x": 28,
+  "y": 542.25,
+  "w": 51.1875,
+  "h": 12.75,
+  "text": "tickets"
+ },
+ {
+  "tag": "business.g0",
+  "x": 28,
+  "y": 558.25,
+  "w": 122.18749999999999,
+  "h": 12.75,
+  "text": "This account only"
+ },
+ {
+  "tag": "pipeline.n0",
+  "x": 208,
+  "y": 527.25,
+  "w": 87.75,
+  "h": 12.75,
+  "text": "Full renewal"
+ },
+ {
+  "tag": "pipeline.n1",
+  "x": 208,
+  "y": 542.25,
+  "w": 58.5,
+  "h": 12.75,
+  "text": "pipeline"
+ },
+ {
+  "tag": "pipeline.g0",
+  "x": 208,
+  "y": 558.25,
+  "w": 114.99999999999999,
+  "h": 12.75,
+  "text": "Denied, recorded"
+ },
+ {
+  "tag": "observability.n0",
+  "x": 28,
+  "y": 649.25,
+  "w": 95.0625,
+  "h": 12.75,
+  "text": "Observability"
+ },
+ {
+  "tag": "observability.g0",
+  "x": 28,
+  "y": 665.25,
+  "w": 179.68749999999997,
+  "h": 12.75,
+  "text": "One record of every step,"
+ },
+ {
+  "tag": "observability.g1",
+  "x": 28,
+  "y": 679.75,
+  "w": 179.68749999999997,
+  "h": 12.75,
+  "text": "including the denied call"
+ }
+]

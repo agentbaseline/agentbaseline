@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 736 522" role="img" aria-label="A discount request passes from a sales rep to an AI assistant and on to a billing agent, each agent acting for the rep. Beneath the row, a band holds the rep's context: access is issued outside every agent and names the rep and the whole chain, so the 25% the rep asked for is refused as above the rep's 10% limit and 10% is applied. A record at the foot holds the rep, both agents, what was asked, what was applied, and the rule that capped it.">
+  <defs><marker id="ba1-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="var(--fig-faint,var(--faint))"/></marker><marker id="ba1-g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="var(--fig-accent,var(--accent))"/></marker></defs>
+  <g transform="translate(8 8)">
+  <rect x="10.5" y="86.5" width="199" height="71" rx="4" fill="none" stroke="var(--fig-rule,var(--baseline))" stroke-width="1"/>
+  <text x="20" y="107" font-family="Figtree,'Avenir Next','Helvetica Neue',sans-serif" font-size="12.5" fill="var(--fig-ink,var(--ink))" font-weight="600">Sales rep</text>
+  <text x="20" y="123.0" font-family="'IBM Plex Serif',Charter,Georgia,serif" font-size="12.25" fill="var(--fig-soft,var(--soft))" font-weight="400">May discount up to</text>
+  <text x="20" y="137.5" font-family="'IBM Plex Serif',Charter,Georgia,serif" font-size="12.25" fill="var(--fig-soft,var(--soft))" font-weight="400">10% without approval</text>
+  <rect x="260.5" y="86.5" width="199" height="71" rx="4" fill="var(--fig-wash,var(--wash))" stroke="var(--fig-rule,var(--baseline))" stroke-width="1"/>
+  <text x="270" y="107" font-family="Figtree,'Avenir Next','Helvetica Neue',sans-serif" font-size="12.5" fill="var(--fig-ink,var(--ink))" font-weight="600">AI assistant</text>
+  <text x="270" y="123.0" font-family="'IBM Plex Serif',Charter,Georgia,serif" font-size="12.25" fill="var(--fig-soft,var(--soft))" font-weight="400">Acts for the rep</text>
+  <text x="270" y="137.5" font-family="'IBM Plex Serif',Charter,Georgia,serif" font-size="12.25" fill="var(--fig-soft,var(--soft))" font-weight="400">passes the ask on</text>
+  <rect x="510.5" y="86.5" width="199" height="71" rx="4" fill="var(--fig-wash,var(--wash))" stroke="var(--fig-rule,var(--baseline))" stroke-width="1"/>
+  <text x="520" y="107" font-family="Figtree,'Avenir Next','Helvetica Neue',sans-serif" font-size="12.5" fill="var(--fig-ink,var(--ink))" font-weight="600">Billing agent</text>
+  <text x="520" y="123.0" font-family="'IBM Plex Serif',Charter,Georgia,serif" font-size="12.25" fill="var(--fig-soft,var(--soft))" font-weight="400">Acts for the rep</text>
+  <text x="520" y="137.5" font-family="'IBM Plex Serif',Charter,Georgia,serif" font-size="12.25" fill="var(--fig-soft,var(--soft))" font-weight="400">may discount freely</text>
+  <path d="M210 122 L260 122" fill="none" stroke="var(--fig-faint,var(--faint))" stroke-width="1.1" marker-end="url(#ba1-a)"/>
+  <path d="M460 122 L510 122" fill="none" stroke="var(--fig-faint,var(--faint))" stroke-width="1.1" marker-end="url(#ba1-a)"/>
+  <text x="174" y="72" font-family="'Chakra Petch','Avenir Next',sans-serif" font-size="12.25" fill="var(--fig-soft,var(--soft))" font-weight="500" letter-spacing="0.1em">ASKS FOR 25% OFF</text>
+  <text x="416" y="72" font-family="'Chakra Petch','Avenir Next',sans-serif" font-size="12.25" fill="var(--fig-soft,var(--soft))" font-weight="500" letter-spacing="0.1em">PASSES THE REQUEST</text>
+  <rect x="10.5" y="200.5" width="699" height="71" rx="4" fill="none" stroke="var(--fig-accent,var(--accent))" stroke-width="1.25"/>
+  <text x="20" y="221" font-family="Figtree,'Avenir Next','Helvetica Neue',sans-serif" font-size="12.5" fill="var(--fig-ink,var(--ink))" font-weight="600">The rep’s context travels with the request</text>
+  <text x="20" y="237.0" font-family="'IBM Plex Serif',Charter,Georgia,serif" font-size="12.25" fill="var(--fig-soft,var(--soft))" font-weight="400">Access is issued outside every agent and names the rep and the whole chain,</text>
+  <text x="20" y="251.5" font-family="'IBM Plex Serif',Charter,Georgia,serif" font-size="12.25" fill="var(--fig-soft,var(--soft))" font-weight="400">so the rep’s limit binds wherever the request lands</text>
+  <path d="M360 200 L360 158" fill="none" stroke="var(--fig-accent,var(--accent))" stroke-width="1.25" stroke-dasharray="5 3" marker-end="url(#ba1-g)"/>
+  <path d="M610 200 L610 158" fill="none" stroke="var(--fig-accent,var(--accent))" stroke-width="1.25" stroke-dasharray="5 3" marker-end="url(#ba1-g)"/>
+  <rect x="70.5" y="320.5" width="259" height="71" rx="4" fill="none" stroke="var(--fig-rule,var(--baseline))" stroke-width="1" stroke-dasharray="3 3"/>
+  <text x="80" y="341" font-family="Figtree,'Avenir Next','Helvetica Neue',sans-serif" font-size="12.5" fill="var(--fig-ink,var(--ink))" font-weight="600">25% discount</text>
+  <text x="80" y="357.0" font-family="'IBM Plex Serif',Charter,Georgia,serif" font-size="12.25" fill="var(--fig-soft,var(--soft))" font-weight="400">Refused: above the</text>
+  <text x="80" y="371.5" font-family="'IBM Plex Serif',Charter,Georgia,serif" font-size="12.25" fill="var(--fig-soft,var(--soft))" font-weight="400">rep’s 10% limit</text>
+  <rect x="390.5" y="320.5" width="259" height="71" rx="4" fill="none" stroke="var(--fig-rule,var(--baseline))" stroke-width="1"/>
+  <text x="400" y="341" font-family="Figtree,'Avenir Next','Helvetica Neue',sans-serif" font-size="12.5" fill="var(--fig-ink,var(--ink))" font-weight="600">10% discount</text>
+  <text x="400" y="357.0" font-family="'IBM Plex Serif',Charter,Georgia,serif" font-size="12.25" fill="var(--fig-soft,var(--soft))" font-weight="400">Applied to the order</text>
+  <path d="M200 272 L200 311" fill="none" stroke="var(--fig-accent,var(--accent))" stroke-width="1.25" stroke-dasharray="5 3"/>
+  <path d="M189 311 L211 311" stroke="var(--fig-accent,var(--accent))" stroke-width="2.5"/>
+  <path d="M520 272 L520 320" fill="none" stroke="var(--fig-accent,var(--accent))" stroke-width="1.25" stroke-dasharray="5 3" marker-end="url(#ba1-g)"/>
+  <rect x="10.5" y="440.5" width="699" height="55" rx="4" fill="none" stroke="var(--fig-accent,var(--accent))" stroke-width="1.25"/>
+  <text x="20" y="461" font-family="Figtree,'Avenir Next','Helvetica Neue',sans-serif" font-size="12.5" fill="var(--fig-ink,var(--ink))" font-weight="600">Record</text>
+  <text x="20" y="477.0" font-family="'IBM Plex Serif',Charter,Georgia,serif" font-size="12.25" fill="var(--fig-soft,var(--soft))" font-weight="400">The rep, both agents, the 25% asked, the 10% applied, and the rule that capped it</text>
+  </g>
+  </svg>

@@ -10,9 +10,9 @@
     "pandoc": "pandoc 3.10.1"
   },
   "inputs": {
-    "bin/build-pdf": "ee69520654e93b95d66a02a56bd6e662c9f00a5b40e8c78912e5339e35ab885c",
+    "bin/build-pdf": "ffba161fc09a2458a9ab1b91ccc8e9a8fcedee77659a4bbba7e906a9cf9ca83b",
     "bin/controls_source.py": "ade276753e0ac230bfde2e0836c4abe74cab4b9c2e5accd586c3cd8a2f156b9d",
-    "bin/papers.py": "ac0594f45c4810fabe6d7b840ce8b5916a88d4da68e8e609f0d444bd9404ed1c",
+    "bin/papers.py": "4e4666fa2eabd31f00747ee914cc28a1ce4d767cb7cc529827647868b44c06a2",
     "bin/print-page.mjs": "119d3f84951a91d113b1b9bc1d22114ab339dbcee5c1f3a025e2c2d51babd47d",
     "bin/vendor/paged.polyfill.js": "f59f361802416c770d549a647958649af2cf6601999924bc00e4f507dad5269f",
     "static/fonts/chakra-petch-normal-500-latin.woff2": "adf007cd277ef6dac0c8cecacfb60cc5e24e7c8bcce4db98aa233bd3a88ef5a3",

@@ -1,0 +1,170 @@
+[
+ {
+  "tag": "rep.n0",
+  "x": 28,
+  "y": 105.25,
+  "w": 65.8125,
+  "h": 12.75,
+  "text": "Sales rep"
+ },
+ {
+  "tag": "rep.g0",
+  "x": 28,
+  "y": 121.445,
+  "w": 126.7875,
+  "h": 12.495000000000001,
+  "text": "May discount up to"
+ },
+ {
+  "tag": "rep.g1",
+  "x": 28,
+  "y": 135.945,
+  "w": 140.875,
+  "h": 12.495000000000001,
+  "text": "10% without approval"
+ },
+ {
+  "tag": "assistant.n0",
+  "x": 278,
+  "y": 105.25,
+  "w": 87.75,
+  "h": 12.75,
+  "text": "AI assistant"
+ },
+ {
+  "tag": "assistant.g0",
+  "x": 278,
+  "y": 121.445,
+  "w": 112.69999999999999,
+  "h": 12.495000000000001,
+  "text": "Acts for the rep"
+ },
+ {
+  "tag": "assistant.g1",
+  "x": 278,
+  "y": 135.945,
+  "w": 119.74374999999999,
+  "h": 12.495000000000001,
+  "text": "passes the ask on"
+ },
+ {
+  "tag": "billing.n0",
+  "x": 528,
+  "y": 105.25,
+  "w": 95.0625,
+  "h": 12.75,
+  "text": "Billing agent"
+ },
+ {
+  "tag": "billing.g0",
+  "x": 528,
+  "y": 121.445,
+  "w": 112.69999999999999,
+  "h": 12.495000000000001,
+  "text": "Acts for the rep"
+ },
+ {
+  "tag": "billing.g1",
+  "x": 528,
+  "y": 135.945,
+  "w": 133.83124999999998,
+  "h": 12.495000000000001,
+  "text": "may discount freely"
+ },
+ {
+  "tag": "ask.l",
+  "x": 182,
+  "y": 70.445,
+  "w": 148.96,
+  "h": 12.495000000000001,
+  "text": "ASKS FOR 25% OFF"
+ },
+ {
+  "tag": "pass.l",
+  "x": 424,
+  "y": 70.445,
+  "w": 167.58000000000004,
+  "h": 12.495000000000001,
+  "text": "PASSES THE REQUEST"
+ },
+ {
+  "tag": "context.n0",
+  "x": 28,
+  "y": 219.25,
+  "w": 307.125,
+  "h": 12.75,
+  "text": "The rep\u2019s context travels with the request"
+ },
+ {
+  "tag": "context.g0",
+  "x": 28,
+  "y": 235.445,
+  "w": 528.28125,
+  "h": 12.495000000000001,
+  "text": "Access is issued outside every agent and names the rep and the whole chain,"
+ },
+ {
+  "tag": "context.g1",
+  "x": 28,
+  "y": 249.945,
+  "w": 359.23125,
+  "h": 12.495000000000001,
+  "text": "so the rep\u2019s limit binds wherever the request lands"
+ },
+ {
+  "tag": "refused.n0",
+  "x": 88,
+  "y": 339.25,
+  "w": 87.75,
+  "h": 12.75,
+  "text": "25% discount"
+ },
+ {
+  "tag": "refused.g0",
+  "x": 88,
+  "y": 355.445,
+  "w": 126.7875,
+  "h": 12.495000000000001,
+  "text": "Refused: above the"
+ },
+ {
+  "tag": "refused.g1",
+  "x": 88,
+  "y": 369.945,
+  "w": 105.65624999999999,
+  "h": 12.495000000000001,
+  "text": "rep\u2019s 10% limit"
+ },
+ {
+  "tag": "applied.n0",
+  "x": 408,
+  "y": 339.25,
+  "w": 87.75,
+  "h": 12.75,
+  "text": "10% discount"
+ },
+ {
+  "tag": "applied.g0",
+  "x": 408,
+  "y": 355.445,
+  "w": 140.875,
+  "h": 12.495000000000001,
+  "text": "Applied to the order"
+ },
+ {
+  "tag": "record.n0",
+  "x": 28,
+  "y": 459.25,
+  "w": 43.875,
+  "h": 12.75,
+  "text": "Record"
+ },
+ {
+  "tag": "record.g0",
+  "x": 28,
+  "y": 475.445,
+  "w": 570.5437499999999,
+  "h": 12.495000000000001,
+  "text": "The rep, both agents, the 25% asked, the 10% applied, and the rule that capped it"
+ }
+]

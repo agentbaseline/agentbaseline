@@ -590,10 +590,17 @@
       <li>Prove its outcomes.</li>
     </ul>
 
-    {{- with .Site.Params.softwareFactory }}
-    {{/* Its name is the paper's title, unlike any other link on the page. */}}
-    <p class="second"><span class="k">{{ if partial "sf-new.html" $ }}New · {{ end }}{{ .published }}</span>
-      <a href="/reference-architecture">The Secure Software Factory: A Reference Architecture</a></p>
+    {{/* The newest reference architecture, named by the paper's own title,
+         unlike any other link on the page. One line, not the series: this
+         hangs off the tenets' track on a negative margin, so a second line
+         lands on top of the first rather than under it, and the first screen
+         is where the current paper is announced — the whole series is one
+         click away at /reference-architecture. The last entry of
+         params.refarchs.order (hugo.toml) is the newest. */}}
+    {{- $newest := index site.Params.refarchs.order (sub (len site.Params.refarchs.order) 1) }}
+    {{- with index site.Params $newest }}
+    <p class="second"><span class="k">{{ if partial "ra-new.html" $newest }}New · {{ end }}{{ .published }}</span>
+      <a href="/reference-architecture/{{ .slug }}">{{ .title }}</a></p>
     {{- end }}
 
   </header>
@@ -672,17 +679,26 @@
     </p>
   </div>
 
-  {{- with .Site.Params.softwareFactory }}
-  {{- $sf := . }}
-  {{/* The second paper, after the baseline's own and smaller than it: a
-       heading that says how the two relate, one sentence that names it, the
-       three links. The heading is not "Reference architecture": on the
-       baseline's page that reads as the baseline's own. Its figures and its
-       "open for comment" live on its page, not here; its authors are named
-       under "Who wrote it". The id is the launch address,
-       agentbaseline.org/#software-factory. */}}
+  {{/* The reference architectures, after the baseline's own paper and
+       smaller than it: a heading that says how they relate, one sentence per
+       paper that names it, and its three links. The heading is not
+       "Reference architecture": on the baseline's page that reads as the
+       baseline's own. Their figures and their "open for comment" live on
+       their own pages, not here; their authors are named under "Who wrote
+       it". The id is the first paper's launch address,
+       agentbaseline.org/#software-factory, which was published and is not
+       renamed because a second paper joined it. */}}
   <h2 id="software-factory" data-depth="software-factory">Built on the baseline</h2>
 
+  {{/* The series' one line, before the papers it counts. */}}
+  <div class="prose">
+    <p>Two reference architectures apply Agent Baseline to the agents businesses run today.</p>
+  </div>
+
+  {{- range $i := seq (len .Site.Params.refarchs.order) 1 }}
+  {{- $key := index $.Site.Params.refarchs.order (sub $i 1) }}
+  {{- with index $.Site.Params $key }}
+  {{- $sf := . }}
   <div class="prose">
     <p>{{ $sf.summary }}</p>
     {{/* "Download the PDF" and "Share feedback" are the baseline's links, in
@@ -694,11 +710,12 @@
          (WCAG 2.5.3). Spelled out in full, the row ran to two lines at 1440
          and the section was no longer smaller than the baseline's. */}}
     <p class="ctas">
-      <a href="/reference-architecture">Read the reference architecture</a>&nbsp;·
-      {{ if fileExists (printf "static/%s" $sf.pdf) }}<a href="/{{ $sf.pdf }}">Download its PDF<span class="sr-only"> (the reference architecture)</span></a>&nbsp;· {{ end }}
-      <a href="{{ $.Site.Params.repo }}/issues/new?template={{ $sf.template }}">Comment on it<span class="sr-only"> (the reference architecture)</span></a>
+      <a href="/reference-architecture/{{ $sf.slug }}">Read the reference architecture<span class="sr-only">: {{ $sf.title }}</span></a>&nbsp;·
+      {{ if fileExists (printf "static/%s" $sf.pdf) }}<a href="/{{ $sf.pdf }}">Download its PDF<span class="sr-only"> ({{ $sf.title }})</span></a>&nbsp;· {{ end }}
+      <a href="{{ $.Site.Params.repo }}/issues/new?template={{ $sf.template }}">Comment on it<span class="sr-only"> ({{ $sf.title }})</span></a>
     </p>
   </div>
+  {{- end }}
   {{- end }}
 
   {{- with .Site.Params.slack }}
@@ -738,20 +755,28 @@
            arrangement that makes a joint document read as three delegations. */ -}}
     {{- $authors := sort (where $people.contributors "confirmed" true) "sortkey" }}
     {{- partial "byline-names.html" (dict "people" $authors "source" "whitepaper/contributors.yaml") }}.</p>
-    {{- with .Site.Params.softwareFactory }}
-    {{- with hugo.Data.sfcontributors }}
-    {{- /* The second paper's authors under the baseline's, as its own page
-           prints them. Only confirmed people; the yaml's statement when none
-           has. */ -}}
-    {{- $sfa := sort (where .contributors "confirmed" true) "sortkey" }}
-    {{- with $sfa }}
-    <p class="sf-byline"><a href="/reference-architecture">The Secure Software Factory: A Reference Architecture</a> was drafted by&#32;
-    {{- partial "byline-names.html" (dict "people" . "serial" true "source" "software-factory/contributors.yaml") }}.</p>
+    {{- /* Each reference architecture's authors under the baseline's, as its
+           own page prints them, newest first. Only confirmed people; the
+           yaml's statement when none has. */ -}}
+    {{- range $i := seq (len .Site.Params.refarchs.order) 1 }}
+    {{- $key := index $.Site.Params.refarchs.order (sub $i 1) }}
+    {{- with index $.Site.Params $key }}
+    {{- $ra := . }}
+    {{- $src := printf "%s/contributors.yaml" $ra.source }}
+    {{- with index hugo.Data (printf "%scontributors" $ra.dataPrefix) }}
+    {{- $people := sort (where .contributors "confirmed" true) "sortkey" }}
+    {{- with $people }}
+    <p class="sf-byline"><a href="/reference-architecture/{{ $ra.slug }}">{{ $ra.title }}</a> was drafted by&#32;
+    {{- partial "byline-names.html" (dict "people" . "serial" true "source" $src) }}.
+    {{- /* The paper's acknowledgement, where it has one, in the same
+           sentence's breath rather than a line of its own. */ -}}
+    {{- with (index hugo.Data (printf "%scontributors" $ra.dataPrefix)).thanks }} {{ . }}{{ end }}</p>
     {{- else }}
     <p class="sf-byline">{{ .statement }}</p>
     {{- end }}
     {{- else }}
-    {{- errorf "software-factory/contributors.yaml is not mounted — the homepage would drop the second paper's authors" }}
+    {{- errorf "%s is not mounted — the homepage would drop a reference architecture's authors" $src }}
+    {{- end }}
     {{- end }}
     {{- end }}
 

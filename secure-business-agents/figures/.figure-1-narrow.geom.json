@@ -1,0 +1,185 @@
+{
+ "W": 376,
+ "H": 618,
+ "shapes": [
+  {
+   "tag": "rep",
+   "kind": "card",
+   "x": 18,
+   "y": 18,
+   "w": 340,
+   "h": 52,
+   "solid": true,
+   "sw": 1
+  },
+  {
+   "tag": "assistant",
+   "kind": "agent",
+   "x": 18,
+   "y": 100,
+   "w": 300,
+   "h": 66,
+   "solid": true,
+   "sw": 1
+  },
+  {
+   "tag": "billing",
+   "kind": "agent",
+   "x": 18,
+   "y": 196,
+   "w": 300,
+   "h": 66,
+   "solid": true,
+   "sw": 1
+  },
+  {
+   "tag": "context",
+   "kind": "guard",
+   "x": 18,
+   "y": 292,
+   "w": 340,
+   "h": 86,
+   "solid": true,
+   "sw": 1.25
+  },
+  {
+   "tag": "refused",
+   "kind": "blocked",
+   "x": 18,
+   "y": 408,
+   "w": 164,
+   "h": 76,
+   "solid": false,
+   "sw": 1
+  },
+  {
+   "tag": "applied",
+   "kind": "card",
+   "x": 194,
+   "y": 408,
+   "w": 164,
+   "h": 76,
+   "solid": true,
+   "sw": 1
+  },
+  {
+   "tag": "record",
+   "kind": "guard",
+   "x": 18,
+   "y": 514,
+   "w": 340,
+   "h": 86,
+   "solid": true,
+   "sw": 1.25
+  }
+ ],
+ "links": [
+  {
+   "tag": "rep-assistant",
+   "kind": "flow",
+   "pts": [
+    [
+     188,
+     70
+    ],
+    [
+     188,
+     100
+    ]
+   ],
+   "head": true,
+   "group": null,
+   "free": false
+  },
+  {
+   "tag": "assistant-billing",
+   "kind": "flow",
+   "pts": [
+    [
+     188,
+     166
+    ],
+    [
+     188,
+     196
+    ]
+   ],
+   "head": true,
+   "group": null,
+   "free": false
+  },
+  {
+   "tag": "context-billing",
+   "kind": "grant",
+   "pts": [
+    [
+     188,
+     292
+    ],
+    [
+     188,
+     262
+    ]
+   ],
+   "head": true,
+   "group": null,
+   "free": false
+  },
+  {
+   "tag": "context-assistant",
+   "kind": "grant",
+   "pts": [
+    [
+     338,
+     292
+    ],
+    [
+     338,
+     133
+    ],
+    [
+     318,
+     133
+    ]
+   ],
+   "head": true,
+   "group": null,
+   "free": false
+  },
+  {
+   "tag": "context-refused",
+   "kind": "grant",
+   "pts": [
+    [
+     100,
+     378
+    ],
+    [
+     100,
+     408
+    ]
+   ],
+   "head": false,
+   "group": null,
+   "free": false
+  },
+  {
+   "tag": "context-applied",
+   "kind": "grant",
+   "pts": [
+    [
+     276,
+     378
+    ],
+    [
+     276,
+     408
+    ]
+   ],
+   "head": true,
+   "group": null,
+   "free": false
+  }
+ ],
+ "margin": 8
+}

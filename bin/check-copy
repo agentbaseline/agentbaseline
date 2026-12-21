@@ -14,20 +14,55 @@ Reports:
 
 Advisory by default; --strict makes repeats an error.
 """
-import re, sys, pathlib, collections, difflib, html
+import re, sys, pathlib, collections, difflib, html, tomllib
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 STRICT = "--strict" in sys.argv
 
-# The reference architecture's page, and its paper (None in a checkout without it).
-RA_PAGE = ROOT / "public" / "reference-architecture" / "index.html"
-SF_MD = ROOT / "software-factory" / "software-factory.md"
-SF_SRC = SF_MD.read_text(encoding="utf-8") if SF_MD.exists() else None
+# ── the reference architectures ──────────────────────────────────────────────
+# The series, read from hugo.toml, which is where the site reads it: this
+# script cannot check a paper the site does not publish, or miss one it does.
+# Each paper carries its source, its markdown, its built page and the counts
+# its own [params.<name>] block states.
+#
+# Two shapes differ between papers and cannot be guessed: how the paper writes
+# a level. The software factory gives each level a heading ("## Level 1:
+# Human-Orchestrated Factory"); the business agents paper gives them a table
+# ("| 0: Scattered agents and tools | … |"). Both yield a number and a name.
+# A paper whose shape is not listed here is still held to everything that does
+# not depend on it, and its levels are reported as unchecked rather than
+# passing silently.
+LEVEL_SHAPES = {
+    "software-factory": (r"^## Level (\d+): (.+?) Factory$",
+                         "a \u201c## Level N: \u2026 Factory\u201d heading"),
+    "secure-business-agents": (r"^\| (\d+): ([^|]+?) \|",
+                               "a row of the Maturity levels table"),
+}
+RA_INDEX = ROOT / "public" / "reference-architecture" / "index.html"
+_cfg = ROOT / "hugo.toml"
+PAPERS = []
+if _cfg.exists():
+    _toml = tomllib.loads(_cfg.read_text(encoding="utf-8")).get("params", {})
+    for _key in _toml.get("refarchs", {}).get("order", []):
+        _b = _toml.get(_key)
+        if not _b:
+            sys.exit(f"hugo.toml: params.refarchs.order names {_key!r}, "
+                     f"and there is no [params.{_key}]")
+        _md = ROOT / _b["source"] / _b["paper"]
+        PAPERS.append({
+            "key": _key, "slug": _b["slug"], "source": _b["source"],
+            "md": _md, "src": _md.read_text(encoding="utf-8") if _md.exists() else None,
+            "page": ROOT / "public" / "reference-architecture" / _b["slug"] / "index.html",
+            "boundaries": _b["boundaryCount"], "levels": _b["levelCount"],
+        })
+if not PAPERS:
+    sys.exit("hugo.toml: no reference architectures in params.refarchs.order")
 
 SOURCES = [
     ROOT / "public" / "index.html",
     ROOT / "public" / "controls" / "index.html",
-    RA_PAGE,
+    RA_INDEX,
+    *[_p["page"] for _p in PAPERS],
     ROOT / "README.md", ROOT / "VERSIONING.md", ROOT / "GOVERNANCE.md",
     ROOT / "PROVENANCE.md", ROOT / "CONTRIBUTING.md",
 ]
@@ -40,7 +75,7 @@ SOURCES = [
 # near-duplicate check comparing sentences within a page) or to drop the page.
 # Reading only its <main> checks everything written for it, against both
 # original pages in full, and leaves every rule for those pages unchanged.
-MAIN_ONLY = {RA_PAGE}
+MAIN_ONLY = {RA_INDEX, *(_p["page"] for _p in PAPERS)}
 
 def prose(path):
     t = path.read_text(encoding="utf-8")
@@ -75,6 +110,21 @@ def sentences(t):
         (i0, a), (i1, b), (i2, cc) = short[j:j + 3]
         if i1 == i0 + 1 and i2 == i1 + 1:
             yield f"{a} {b} {cc}"
+
+_PAPER_PAGES = {_p["page"].relative_to(ROOT).as_posix() for _p in PAPERS}
+
+# Each reference architecture's full title, from its own first line. The README
+# lists the series, one entry per paper, and entries in a list are built the
+# same way on purpose: title, version, date, one sentence, source folder. Two of
+# them read as near-duplicates of each other and always will, so the pair is
+# exempt — but only in the README, and only when both sentences open with a
+# title that a paper actually carries, so prose that merely resembles an entry
+# is still held.
+_PAPER_TITLES = set()
+for _p in PAPERS:
+    _t = re.search(r"^#\s+(.+)$", _p["src"], re.M) if _p["src"] else None
+    if _t:
+        _PAPER_TITLES.add(_t.group(1).strip().lower())
 
 corpus = {}
 for p in SOURCES:
@@ -134,6 +184,16 @@ _CHROME = {"public/index.html", "public/controls/index.html"}
 for s, where in seen.items():
     if set(where) == _CHROME and len(set(where)) == len(where):
         continue
+    # A paper's acknowledgement, printed from its contributors.yaml on its own
+    # page and under its byline on the homepage. Same reasoning as the chrome
+    # above and as the near-duplicate check's byline pair: one fact from one
+    # file, shown twice. Narrow on purpose — it forgives only a sentence that
+    # opens as an acknowledgement, and only across the homepage and exactly one
+    # paper's page.
+    if (s.startswith("with thanks to") and "public/index.html" in where
+            and len(set(where)) == 2 and len(where) == 2
+            and set(where) - {"public/index.html"} <= _PAPER_PAGES):
+        continue
     if len(where) > 1:
         findings.append(("repeat", f"“{s[:78]}…” appears in {', '.join(sorted(set(where)))}"
                                    if len(s) > 78 else
@@ -151,11 +211,20 @@ for i, (n1, s1) in enumerate(allsent):
         # that is one fact shown twice, not prose written twice
         if {n1, n2} == {"public/index.html", "public/controls/index.html"}:
             continue
-        # likewise the reference architecture's byline, which its page and the
+        # likewise a reference architecture's byline, which its page and the
         # homepage's "Who wrote it" print from one contributors.yaml: exempt
-        # only that pair of sentences, so the two pages' prose is still held
-        if ({n1, n2} == {"public/index.html", "public/reference-architecture/index.html"}
-                and "drafted by" in s1.lower() and "drafted by" in s2.lower()):
+        # only that pair of sentences, on any paper's page, so the two pages'
+        # prose is still held. A paper with nobody confirmed prints its
+        # statement instead, which is the same fact from the same file and is
+        # exempt on the same terms, and so is the acknowledgement beside it.
+        _CREDIT = ("drafted by", "drafted building on", "with thanks to")
+        if ({n1, n2} & _PAPER_PAGES and "public/index.html" in {n1, n2}
+                and all(any(c in x.lower() for c in _CREDIT) for x in (s1, s2))):
+            continue
+        # The README's list of the series: see _PAPER_TITLES above.
+        if ({n1, n2} == {"README.md"}
+                and all(any(x.lower().startswith(t) for t in _PAPER_TITLES)
+                        for x in (s1, s2))):
             continue
         r = difflib.SequenceMatcher(None, s1.lower(), s2.lower()).ratio()
         if r > 0.72:
@@ -248,53 +317,74 @@ if _wp.exists() and _cfg.exists():
                                        f"site — whitepaper.md says “{_pm.group(1)}”, "
                                        f"hugo.toml says “{_cm.group(1)}”"))
 
-# ── 3c-ter · the reference architecture must render its data rows ──────────
+# ── 3c-ter · every reference architecture must render its data rows ────────
 # Locate sections by their stable IDs so heading edits cannot bypass this check.
-if not RA_PAGE.exists():
-    findings.append(("count", "/reference-architecture was not built "
-                              "(public/reference-architecture/index.html is missing), so its "
-                              "boundary and level rows were not counted"))
-else:
-    _h = RA_PAGE.read_text(encoding="utf-8")
+for _p in PAPERS:
+    _slug, _page = _p["slug"], _p["page"]
+    if not _page.exists():
+        findings.append(("count", f"/reference-architecture/{_slug} was not built "
+                                  f"({_page.relative_to(ROOT).as_posix()} is missing), so its "
+                                  f"boundary and level rows were not counted"))
+        continue
+    _h = _page.read_text(encoding="utf-8")
     for _id, _row, _want in (
-        ("boundaries", r'<li class="?bd-i\b', 4),
-        ("levels", r'<section class="?lvp\b', 3),
+        ("boundaries", r'<li class="?bd-i\b', _p["boundaries"]),
+        ("levels", r'<section class="?lvp\b', _p["levels"]),
     ):
         _m = re.search(r'<h2\b[^>]*\bid=["\']?' + re.escape(_id)
                        + r'(?:["\']|(?=[\s>]))[^>]*>(.*?)(?=<h2\b|</main>)', _h, re.S)
         if not _m:
-            findings.append(("count", f"/reference-architecture is missing section {_id}"))
+            findings.append(("count", f"/reference-architecture/{_slug} is missing section {_id}"))
             continue
         _n = len(re.findall(_row, _m.group(1)))
         if _n != _want:
-            findings.append(("count", f"section {_id} has {_n} row(s) on /reference-architecture; expected {_want}"))
+            findings.append(("count", f"section {_id} has {_n} row(s) on "
+                                      f"/reference-architecture/{_slug}; expected {_want}"))
 
-# ── 3c-quater · the reference architecture's version and date are the paper's ─
+# The index of the series names every paper, and no others. The page renders
+# that list from the same params the rest of the site reads, so this catches a
+# paper added to hugo.toml and left out of the order, or the reverse.
+if not RA_INDEX.exists():
+    findings.append(("count", "/reference-architecture was not built "
+                              "(public/reference-architecture/index.html is missing), so the "
+                              "index of the series was not checked"))
+else:
+    _h = RA_INDEX.read_text(encoding="utf-8")
+    _n = len(re.findall(r'<li>\s*<p class="?ra-when\b', _h))
+    if _n != len(PAPERS):
+        findings.append(("count", f"/reference-architecture lists {_n} paper(s); the series "
+                                  f"has {len(PAPERS)}"))
+
+# ── 3c-quater · each paper's version and date on its page are the paper's ───
 # The page's title block states them from hugo.toml; the paper states them on
 # its third line ("Version 1, October 13, 2026"). Two copies of one fact.
-if SF_SRC is not None and _cfg.exists():
-    _sm = re.search(r"^Version (\S+), ([A-Z][a-z]+) (\d{1,2}), (\d{4})$", SF_SRC, re.M)
+if _cfg.exists():
     _c = _cfg.read_text(encoding="utf-8")
-    _blk = re.search(r"^\[params\.softwareFactory\]\n(.*?)(?=^\[)", _c, re.M | re.S)
-    _blk = _blk.group(1) if _blk else ""
-    _cv = re.search(r'^\s*version\s*=\s*"([^"]+)"', _blk, re.M)
-    _cp = re.search(r'^\s*published\s*=\s*"([^"]+)"', _blk, re.M)
-    if not _sm:
-        findings.append(("contra", "software-factory.md: no \"Version N, Month D, YYYY\" line, "
-                                   "so the page's version and date have nothing to agree with"))
-    elif not (_cv and _cp):
-        findings.append(("contra", "hugo.toml: [params.softwareFactory] needs `version` and "
-                                   "`published`, which the page's title block states"))
-    else:
-        _want_v, _want_p = _sm.group(1), f"{_sm.group(3)} {_sm.group(2)} {_sm.group(4)}"
-        if _cv.group(1) != _want_v:
-            findings.append(("contra", f"the reference architecture's version disagrees — the paper "
-                                       f"says “{_want_v}”, hugo.toml says “{_cv.group(1)}”"))
-        if _cp.group(1) != _want_p:
-            findings.append(("contra", f"the reference architecture's date disagrees — the paper "
-                                       f"says “{_want_p}”, hugo.toml says “{_cp.group(1)}”"))
+    for _p in PAPERS:
+        if _p["src"] is None:
+            continue
+        _name, _key = _p["md"].name, _p["key"]
+        _sm = re.search(r"^Version (\S+), ([A-Z][a-z]+) (\d{1,2}), (\d{4})$", _p["src"], re.M)
+        _blk = re.search(r"^\[params\." + re.escape(_key) + r"\]\n(.*?)(?=^\[)", _c, re.M | re.S)
+        _blk = _blk.group(1) if _blk else ""
+        _cv = re.search(r'^\s*version\s*=\s*"([^"]+)"', _blk, re.M)
+        _cp = re.search(r'^\s*published\s*=\s*"([^"]+)"', _blk, re.M)
+        if not _sm:
+            findings.append(("contra", f"{_name}: no \"Version N, Month D, YYYY\" line, "
+                                       f"so the page's version and date have nothing to agree with"))
+        elif not (_cv and _cp):
+            findings.append(("contra", f"hugo.toml: [params.{_key}] needs `version` and "
+                                       f"`published`, which the page's title block states"))
+        else:
+            _want_v, _want_p = _sm.group(1), f"{_sm.group(3)} {_sm.group(2)} {_sm.group(4)}"
+            if _cv.group(1) != _want_v:
+                findings.append(("contra", f"{_name}: the version disagrees — the paper "
+                                           f"says “{_want_v}”, hugo.toml says “{_cv.group(1)}”"))
+            if _cp.group(1) != _want_p:
+                findings.append(("contra", f"{_name}: the date disagrees — the paper "
+                                           f"says “{_want_p}”, hugo.toml says “{_cp.group(1)}”"))
 
-# ── 3c-quinquies · each figure says what the paper says it says ─────────────
+# ── 3c-quinquies · each figure says what its paper says it says ────────────
 # The paper's source gives every figure a caption and alt text; the generated
 # SVG carries the same two as its <title> and <desc>, which the page inlines.
 # Two copies of each, so they are held together here: the PDF and the page
@@ -302,111 +392,151 @@ if SF_SRC is not None and _cfg.exists():
 def _norm(x):
     return " ".join(html.unescape(x).split())
 
-if SF_SRC is not None:
-    _figs = re.findall(r'^!\[([^\]]+)\]\((figures/[^)]+\.svg)\)\{alt="([^"]*)"\}', SF_SRC, re.M)
+for _p in PAPERS:
+    if _p["src"] is None:
+        continue
+    _src, _name = _p["src"], _p["md"].name
+    _figs = re.findall(r'^!\[([^\]]+)\]\((figures/[^)]+\.svg)\)\{alt="([^"]*)"\}', _src, re.M)
     if not _figs:
-        findings.append(("contra", "software-factory.md: no figures with alt text found — "
-                                   "the figure syntax changed, so this check reads nothing"))
+        findings.append(("contra", f"{_name}: no figures with alt text found — "
+                                   f"the figure syntax changed, so this check reads nothing"))
     # A figure written any other way (another attribute beside alt, say) would
     # drop out of the comparison silently, so every figure must be one it read.
     _read = {_rel for _, _rel, _ in _figs}
-    for _rel in dict.fromkeys(re.findall(r'!\[[^\]]*\]\((figures/[^)]+\.svg)\)', SF_SRC)):
+    for _rel in dict.fromkeys(re.findall(r'!\[[^\]]*\]\((figures/[^)]+\.svg)\)', _src)):
         if _rel not in _read:
-            findings.append(("contra", f"software-factory.md: {_rel} is not written as "
+            findings.append(("contra", f"{_name}: {_rel} is not written as "
                                        f"![caption]({_rel}){{alt=\"…\"}}, so this check cannot "
                                        f"read it and its <title> and <desc> are not compared"))
     for _cap, _rel, _alt in _figs:
-        _svg = SF_MD.parent / _rel
+        _svg = _p["md"].parent / _rel
         if not _svg.exists():
-            findings.append(("contra", f"software-factory.md cites {_rel}, which does not exist"))
+            findings.append(("contra", f"{_name} cites {_rel}, which does not exist"))
             continue
         _t = _svg.read_text(encoding="utf-8")
         _st = re.search(r"<title[^>]*>(.*?)</title>", _t, re.S)
         _sd = re.search(r"<desc[^>]*>(.*?)</desc>", _t, re.S)
         if not _st or _norm(_st.group(1)) != _norm(_cap):
-            findings.append(("contra", f"{_rel}: its <title> is not the paper's caption “{_cap[:60]}…”"))
+            findings.append(("contra", f"{_p['source']}/{_rel}: its <title> is not the paper's "
+                                       f"caption “{_cap[:60]}…”"))
         if not _sd or _norm(_sd.group(1)) != _norm(_alt):
-            findings.append(("contra", f"{_rel}: its <desc> is not the paper's alt text"))
+            findings.append(("contra", f"{_p['source']}/{_rel}: its <desc> is not the paper's alt text"))
 
-# ── 3c-sexies · the page's copies of the paper's words are the paper's ──────
-# The page lists the four boundaries, captions its figures and names the levels
-# from software-factory/boundaries.yaml and levels.yaml. Those are copies of
-# the paper's headings and captions; edit one and the page and the PDF say two
-# things. Quotes are compared normalised (the page sets ’, the source ').
+# ── 3c-sexies · each page's copies of its paper's words are the paper's ────
+# A page lists its boundaries, captions its figures and names its levels from
+# <paper>/boundaries.yaml and levels.yaml. Those are copies of the paper's
+# headings and captions; edit one and the page and the PDF say two things.
+# Quotes are compared normalised (the page sets ’, the source ').
 def _q(x):
     return " ".join(x.replace("’", "'").replace("‘", "'")
                      .replace("“", '"').replace("”", '"').split())
-_bd = ROOT / "software-factory" / "boundaries.yaml"
-_lv = ROOT / "software-factory" / "levels.yaml"
-if SF_SRC is not None:
+def _txt(x):
+    return _q(html.unescape(re.sub(r"<[^>]+>", " ", x)))
+
+for _p in PAPERS:
+    if _p["src"] is None:
+        continue
+    _src, _slug, _dir = _p["src"], _p["slug"], ROOT / _p["source"]
+    _bd, _lv = _dir / "boundaries.yaml", _dir / "levels.yaml"
     _caps = {int(n): c for c, n in re.findall(
-        r'^!\[([^\]]+)\]\(figures/figure-(\d+)\.svg\)', SF_SRC, re.M)}
-    _h2 = {_q(h) for h in re.findall(r"^## (.+?)(?:\s*\{#[^}]*\})?$", SF_SRC, re.M)}
+        r'^!\[([^\]]+)\]\(figures/figure-(\d+)\.svg\)', _src, re.M)}
+    _h2 = {_q(h) for h in re.findall(r"^## (.+?)(?:\s*\{#[^}]*\})?$", _src, re.M)}
+    _shape = LEVEL_SHAPES.get(_slug)
+    if _shape is None:
+        findings.append(("contra", f"{_slug}: no level shape in LEVEL_SHAPES, so its level "
+                                   f"names are not held to the paper — add one"))
+    _paper_lv = dict(re.findall(_shape[0], _src, re.M)) if _shape else {}
     for _f, _need in ((_bd, "boundaries"), (_lv, "levels")):
         if not _f.exists():
-            findings.append(("contra", f"software-factory/{_f.name} is missing — the page "
+            findings.append(("contra", f"{_p['source']}/{_f.name} is missing — the page "
                                        f"renders its {_need} from it"))
     if _bd.exists():
         _y = _bd.read_text(encoding="utf-8")
         _pairs = re.findall(r"^  - name: (.+)\n    covers: (.+)$", _y, re.M)
-        if len(_pairs) != 4:
-            findings.append(("contra", f"boundaries.yaml: {len(_pairs)} name/covers pairs "
-                                       f"read, the paper has four boundaries"))
+        if len(_pairs) != _p["boundaries"]:
+            findings.append(("contra", f"{_p['source']}/boundaries.yaml: {len(_pairs)} "
+                                       f"name/covers pairs read, the paper has {_p['boundaries']} "
+                                       f"boundaries"))
+        # A paper may write its boundary headings either way. The software
+        # factory names and defines in one line ("## Sandbox: where its code
+        # runs"), so the pair must be that heading. The business agents paper
+        # heads each section with the bare name ("## Containment") and defines
+        # it in the section's opening sentence, so there the name must be a
+        # heading and `covers` must be in that section, word for word. Either
+        # way the page cannot say something the paper does not.
         for _n, _c in _pairs:
-            if _q(f"{_n}: {_c}") not in _h2:
-                findings.append(("contra", f"boundaries.yaml: “{_n}: {_c}” is not a heading "
-                                           f"of software-factory.md"))
+            if _q(f"{_n}: {_c}") in _h2:
+                continue
+            if _q(_n) not in _h2:
+                findings.append(("contra", f"{_p['source']}/boundaries.yaml: “{_n}” is not "
+                                           f"a heading of {_p['md'].name}"))
+                continue
+            _body = re.search(r"^## " + re.escape(_n) + r"\s*$(.*?)(?=^#)", _src, re.M | re.S)
+            if not _body or _q(_c) not in _q(_body.group(1)):
+                findings.append(("contra", f"{_p['source']}/boundaries.yaml: “{_c}” is not "
+                                           f"in {_p['md'].name}'s “{_n}” section, and the "
+                                           f"heading is not “{_n}: {_c}” either"))
         _fm = re.search(r"^figure:\n  n: (\d+)\n  caption: (.+)$", _y, re.M)
         if not _fm:
-            findings.append(("contra", "boundaries.yaml: no figure n/caption read"))
+            findings.append(("contra", f"{_p['source']}/boundaries.yaml: no figure n/caption read"))
         elif _q(_fm.group(2)) != _q(_caps.get(int(_fm.group(1)), "")):
-            findings.append(("contra", f"boundaries.yaml: Figure {_fm.group(1)}'s caption is "
-                                       f"not the paper's"))
+            findings.append(("contra", f"{_p['source']}/boundaries.yaml: Figure {_fm.group(1)}'s "
+                                       f"caption is not the paper's"))
     if _lv.exists():
         _y = _lv.read_text(encoding="utf-8")
-        _lvls = re.findall(r"^  - name: (.+)\n    lead: .+\n    figure: (\d+)\n    caption: (.+)$",
-                           _y, re.M)
-        if len(_lvls) != 3:
-            findings.append(("contra", f"levels.yaml: {len(_lvls)} levels read, the paper has three"))
-        for _i, (_n, _fn, _c) in enumerate(_lvls, 1):
-            if _q(f"Level {_i}: {_n} Factory") not in _h2:
-                findings.append(("contra", f"levels.yaml: level {_i} “{_n}” is not the paper's "
-                                           f"“Level {_i}: … Factory” heading"))
+        # `n` is optional: a paper that counts from 1 may leave it out, and the
+        # page then numbers by position, so this reads the same default.
+        _blocks = re.findall(r"^  - (?:n: (\d+)\n    )?name: (.+)$", _y, re.M)
+        if len(_blocks) != _p["levels"]:
+            findings.append(("contra", f"{_p['source']}/levels.yaml: {len(_blocks)} levels read, "
+                                       f"the paper has {_p['levels']}"))
+        for _i, (_n, _nm) in enumerate(_blocks, 1):
+            _num = _n or str(_i)
+            if _shape and _q(_paper_lv.get(_num, "")) != _q(_nm):
+                findings.append(("contra", f"{_p['source']}/levels.yaml: level {_num} "
+                                           f"“{_nm}” is not {_shape[1]} of {_p['md'].name}"))
+        for _fn, _c in re.findall(r"^    figure: (\d+)\n    caption: (.+)$", _y, re.M):
             if _q(_c) != _q(_caps.get(int(_fn), "")):
-                findings.append(("contra", f"levels.yaml: Figure {_fn}'s caption is not the paper's"))
+                findings.append(("contra", f"{_p['source']}/levels.yaml: Figure {_fn}'s caption "
+                                           f"is not the paper's"))
 
-# The YAML checks above read the source with line regexes, so a value folded
-# onto a continuation line could slip past them. The rendered page is what a
-# reader sees, and Hugo has already parsed the YAML into it: hold that too, in
-# order and one for one, against the paper.
-def _txt(x):
-    return _q(html.unescape(re.sub(r"<[^>]+>", " ", x)))
-
-if SF_SRC is not None and RA_PAGE.exists():
-    _pg = RA_PAGE.read_text(encoding="utf-8")
-    _sec = re.search(r"^# The four security boundaries\n(.*?)(?=^# )", SF_SRC, re.M | re.S)
+    # The YAML checks above read the source with line regexes, so a value
+    # folded onto a continuation line could slip past them. The rendered page
+    # is what a reader sees, and Hugo has already parsed the YAML into it:
+    # hold that too, in order and one for one, against the paper.
+    if not _p["page"].exists():
+        continue
+    _pg = _p["page"].read_text(encoding="utf-8")
+    _sec = re.search(r"^# The four security boundaries\n(.*?)(?=^# )", _src, re.M | re.S)
     _want_bd = [_q(h) for h in re.findall(r"^## (.+?)(?:\s*\{#[^}]*\})?$", _sec.group(1), re.M)] if _sec else []
-    _got_bd = [_txt(f"{a}: {b}") for a, b in re.findall(
+    # The page prints "name covers" in two spans. Against a paper that names
+    # and defines in its heading, that pair is the heading; against one whose
+    # heading is the bare name, the name alone is. Compared in the paper's
+    # order either way, so a boundary cannot move or go missing.
+    _got_pairs = [(_txt(a), _txt(b)) for a, b in re.findall(
         r'class="?bd-nm"?>(.*?)</span>\s*<span class="?bd-c"?>(.*?)</span>', _pg, re.S)]
+    _bare = _want_bd and all(":" not in h for h in _want_bd)
+    _got_bd = [a if _bare else _q(f"{a}: {b}") for a, b in _got_pairs]
     if not _want_bd or _got_bd != _want_bd:
-        findings.append(("contra", f"/reference-architecture lists the boundaries as {_got_bd}, "
-                                   f"the paper's headings are {_want_bd}"))
-    _want_lv = [_q(n) for n in re.findall(r"^## Level \d: (.+?) Factory$", SF_SRC, re.M)]
-    _got_lv = [_txt(n) for n in re.findall(r'class="?nm"?>(.*?)</span>', _pg, re.S)]
-    if not _want_lv or _got_lv != _want_lv:
-        findings.append(("contra", f"/reference-architecture names the levels {_got_lv}, "
-                                   f"the paper names them {_want_lv}"))
+        findings.append(("contra", f"/reference-architecture/{_slug} lists the boundaries as "
+                                   f"{_got_bd}, the paper's headings are {_want_bd}"))
+    if _shape:
+        _want_lv = [_q(n) for _, n in re.findall(_shape[0], _src, re.M)]
+        _got_lv = [_txt(n) for n in re.findall(r'class="?nm"?>(.*?)</span>', _pg, re.S)]
+        if not _want_lv or _got_lv != _want_lv:
+            findings.append(("contra", f"/reference-architecture/{_slug} names the levels "
+                                       f"{_got_lv}, the paper names them {_want_lv}"))
     for _n, _c in re.findall(r'<figcaption><span class="?fn"?>Figure (\d+)</span>(.*?)</figcaption>', _pg, re.S):
         _want = _caps.get(int(_n))
         if _want is None or _txt(_c) != _q(_want):
-            findings.append(("contra", f"/reference-architecture captions Figure {_n} "
+            findings.append(("contra", f"/reference-architecture/{_slug} captions Figure {_n} "
                                        f"“{_txt(_c)}”, not the paper's caption"))
 
-# ── 3c-septies · the reference architecture is no longer than the homepage ──
-# The second paper's page sends readers to the paper; it doesn't read it to
-# them. Words in <main>, without inline SVG, scripts, styles and templates, and
-# without the homepage's event block, which expires: the page must not outgrow
-# the homepage it sits under once the launch is over.
+# ── 3c-septies · no paper's page is longer than the homepage ───────────────
+# A paper's page sends readers to the paper; it doesn't read it to them. Words
+# in <main>, without inline SVG, scripts, styles and templates, and without the
+# homepage's event block, which expires: a page must not outgrow the homepage
+# it sits under once the launch is over.
 def _main_words(path, drop_event=False):
     t = path.read_text(encoding="utf-8")
     m = re.search(r"<main\b.*?</main>", t, re.S)
@@ -418,14 +548,45 @@ def _main_words(path, drop_event=False):
     t = re.sub(r"<(svg|script|style|template)\b[^>]*>.*?</\1>", " ", t, flags=re.S)
     return len(html.unescape(re.sub(r"<[^>]+>", " ", t)).split())
 _ix_p = ROOT / "public" / "index.html"
-if _ix_p.exists() and RA_PAGE.exists():
-    _wh, _wr = _main_words(_ix_p, drop_event=True), _main_words(RA_PAGE)
-    if _wh is None or _wr is None:
-        findings.append(("contra", "a page has no <main>, so its length cannot be compared"))
-    elif _wr > _wh:
-        findings.append(("contra", f"/reference-architecture is {_wr} words, longer than the "
-                                   f"homepage's {_wh} (event block excluded) — read the paper, "
-                                   f"don't read it to them"))
+if _ix_p.exists():
+    _wh = _main_words(_ix_p, drop_event=True)
+    for _page in [RA_INDEX, *(_p["page"] for _p in PAPERS)]:
+        if not _page.exists():
+            continue
+        _wr = _main_words(_page)
+        if _wh is None or _wr is None:
+            findings.append(("contra", "a page has no <main>, so its length cannot be compared"))
+        elif _wr > _wh:
+            findings.append(("contra", f"/{_page.parent.relative_to(ROOT / 'public').as_posix()} "
+                                       f"is {_wr} words, longer than the homepage's {_wh} "
+                                       f"(event block excluded) — read the paper, don't read it "
+                                       f"to them"))
+
+# ── 3c-octies · a paper's bold runs must be able to render ──────────────────
+# `**` only opens emphasis when a non-space follows it, and only closes when a
+# non-space precedes it. A run whose space sits inside the asterisks instead of
+# outside renders the asterisks literally, in the PDF and on the page, and
+# nothing else here notices: the words are all present and spelled right.
+# That is how `."** Scheduled** work` reached page 4 of a built PDF. Checked
+# per line, because every paper writes one paragraph per line.
+for _p in PAPERS:
+    if _p["src"] is None:
+        continue
+    _name = _p["md"].relative_to(ROOT).as_posix()
+    for _ln, _line in enumerate(_p["src"].splitlines(), 1):
+        _at = [_m.start() for _m in re.finditer(r"\*\*", _line)]
+        if len(_at) % 2:
+            findings.append(("bold", f"{_name}:{_ln} has an odd number of ** runs "
+                                     f"({len(_at)}) — one of them cannot pair"))
+            continue
+        for _i, _s in enumerate(_at):
+            _ctx = _line[max(0, _s - 30):_s + 28]
+            if _i % 2 == 0 and _line[_s + 2:_s + 3] in (" ", ""):
+                findings.append(("bold", f"{_name}:{_ln} ** followed by a space cannot open "
+                                         f"bold, so it prints: \u201c…{_ctx}…\u201d"))
+            elif _i % 2 == 1 and _line[_s - 1:_s] == " ":
+                findings.append(("bold", f"{_name}:{_ln} ** preceded by a space cannot close "
+                                         f"bold, so it prints: \u201c…{_ctx}…\u201d"))
 
 # ── 3d · no two consecutive authors from the same organization ────────────────
 # A jointly published document is read for whose document it really is, and the
@@ -455,8 +616,8 @@ for name, text in corpus.items():
         if tic in low:
             findings.append(("tic", f"{name}: “{tic}”"))
 
-order = {"contra": 0, "count": 1, "order": 2, "repeat": 3, "near": 4,
-         "title": 5, "dash": 6, "tic": 7}
+order = {"bold": 0, "contra": 1, "count": 2, "order": 3, "repeat": 4, "near": 5,
+         "title": 6, "dash": 7, "tic": 8}
 findings.sort(key=lambda f: order[f[0]])
 print(f"copy: {len(corpus)} sources · {len(allsent)} sentences")
 for kind, msg in findings:

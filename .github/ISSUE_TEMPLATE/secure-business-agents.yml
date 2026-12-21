@@ -1,0 +1,26 @@
+name: Secure Business Agents
+description: Comment on the reference architecture for the agents that run a business. Say what is wrong and, where you can, what would make it right.
+labels: ["secure-business-agents"]
+body:
+  - type: dropdown
+    id: boundary
+    attributes:
+      label: Part of the paper
+      description: Leave blank if the comment cuts across the paper.
+      options:
+        - Containment
+        - Agentic supply chain
+        - Identity and access
+        - Observability
+        - "Level 0: Scattered agents and tools"
+        - "Level 1: Personal agents"
+        - "Level 2: Shared functional agents"
+        - "Level 3: Autonomous enterprise"
+    validations:
+      required: false
+  - type: textarea
+    id: comment
+    attributes:
+      label: Comment
+    validations:
+      required: true

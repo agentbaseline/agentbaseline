@@ -19,30 +19,47 @@ jobs:
         run: |
           (cd whitepaper/figures && python3 build-figure-1.py)
           python3 bin/check-figure
-      # The reference architecture's figures are generated too: the committed
-      # SVGs and the page's inlined partials must be what the generator makes,
-      # and every figure must pass the same geometry check. The page's own
-      # drawing of the four boundaries is generated as well, and held to the
-      # same drift check. `git diff` sees only tracked files, so a figure or
-      # partial the generator writes that nobody committed passed it; anything
-      # untracked in either folder fails as well.
+      # Every reference architecture's figures are generated too: the
+      # committed SVGs and the pages' inlined partials must be what the
+      # generators make, and every figure must pass the same geometry check.
+      # The software factory page's own drawing of the four boundaries is
+      # generated as well, and held to the same drift check. The papers come
+      # from hugo.toml's params.refarchs.order, so adding one to the series is
+      # the only place that has to change. `git diff` sees only tracked files,
+      # so a figure or partial a generator writes that nobody committed passed
+      # it; anything untracked in those folders fails as well.
       - name: Reference architecture figures — current, and geometry
         run: |
-          # From nothing: a committed figure the generator no longer makes
-          # then shows as a deletion instead of surviving on disk.
-          rm -f software-factory/figures/figure-*.svg software-factory/figures/.figure-*.json \
-            layouts/partials/sf-figure-*.svg layouts/partials/sf-architecture*.svg
-          python3 software-factory/figures/build-figures.py
+          # source<TAB>dataPrefix, one line per paper in the series.
+          papers=$(python3 -c '
+          import tomllib
+          cfg = tomllib.load(open("hugo.toml", "rb"))["params"]
+          for key in cfg["refarchs"]["order"]:
+              print(cfg[key]["source"], cfg[key]["dataPrefix"], sep="\t")
+          ')
+          # From nothing: a committed figure a generator no longer makes then
+          # shows as a deletion instead of surviving on disk.
+          echo "$papers" | while IFS=$'\t' read -r src prefix; do
+            rm -f "$src/figures/figure-"*.svg "$src/figures/.figure-"*.json \
+              "layouts/partials/$prefix-figure-"*.svg
+          done
+          rm -f layouts/partials/sf-architecture*.svg
+          echo "$papers" | while IFS=$'\t' read -r src prefix; do
+            python3 "$src/figures/build-figures.py"
+          done
           python3 bin/sync-figure-partial
           node bin/build-architecture-drawing.mjs
-          git diff --exit-code -- software-factory/figures layouts/partials
-          untracked=$(git status --porcelain --untracked-files=all -- software-factory/figures layouts/partials)
+          dirs=$(echo "$papers" | cut -f1 | sed 's:$:/figures:')
+          git diff --exit-code -- $dirs layouts/partials
+          untracked=$(git status --porcelain --untracked-files=all -- $dirs layouts/partials)
           if [ -n "$untracked" ]; then
             echo "::error::the figure generator wrote files that are not committed — commit them or stop generating them"
             echo "$untracked"
             exit 1
           fi
-          for f in software-factory/figures/figure-*.svg; do python3 bin/check-figure "$f"; done
+          for d in $dirs; do
+            for f in "$d/figure-"*.svg; do python3 bin/check-figure "$f"; done
+          done
       - name: Copy — repeated phrasing, dead titles, contradictions
         run: |
           hugo --gc --minify

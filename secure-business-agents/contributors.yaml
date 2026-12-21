@@ -1,0 +1,28 @@
+# Contributors to this reference architecture (the business agents paper). Same
+# rules as whitepaper/contributors.yaml: people, not logos; surname order;
+# nothing is published with `confirmed: false`.
+#
+# Every entry below is the paper's own byline, name and affiliation word for
+# word: "Drafted by …" on the first lines of secure-business-agents.md. The
+# site prints exactly what the paper prints; change the paper first, then this
+# file.
+#
+# Every author is confirmed, so the page credits all six and the PDF build is
+# no longer held. Eli Aleyner was the last to flip: his `confirmed: false`
+# stopped the cover from printing and kept him off the page, which is what the
+# flag is for.
+statement: >-
+  This reference architecture was drafted by a working group building on
+  Agent Baseline.
+
+# The paper's acknowledgement, word for word, printed after the byline.
+thanks: >-
+  With thanks to Paul Klein (Browserbase) for his review.
+
+contributors:
+  - { name: Eli Aleyner,     sortkey: Aleyner,     affiliation: Docker,      confirmed: true }
+  - { name: Gavriel Cohen,   sortkey: Cohen,       affiliation: Nanoco,      confirmed: true }
+  - { name: Allie Howe,      sortkey: Howe,        affiliation: Keycard,     confirmed: true }
+  - { name: Tejas Kumar,     sortkey: Kumar,       affiliation: Daiku,       confirmed: true }
+  - { name: Ian Livingstone, sortkey: Livingstone, affiliation: Keycard,     confirmed: true }
+  - { name: Ahmad Nassri,    sortkey: Nassri,      affiliation: Socket,      confirmed: true }

@@ -1,0 +1,40 @@
+# The four security boundaries, as the page lists them. Source:
+# secure-business-agents.md, "The four security boundaries" — each `name` is the
+# section's own heading and `covers` the clause its opening sentence defines it
+# by. The paper has no colon in its boundary headings, so `covers` is quoted
+# from the sentence rather than split from the title. Change the paper first,
+# then this file.
+#
+# `invariant` is the launch copy doc's "What must always be true" column, which
+# the page prints under each boundary. It is the paper's closing invariant for
+# that section, condensed for a page that reads them four in a row, so it is
+# deliberately not word for word with the paper. The paper governs the PDF;
+# this governs the page.
+boundaries:
+  - name: Containment
+    covers: where the agent runs and what it can reach
+    invariant: >-
+      The agent holds no credentials and reaches only approved tools and
+      destinations, through paths it can't change.
+  - name: Agentic supply chain
+    covers: everything an agent loads and runs
+    invariant: >-
+      Everything the agent loads comes from an approved, scanned source, and
+      nothing changes without review.
+  - name: Identity and access
+    covers: who the agent acts for and what it may do
+    invariant: >-
+      The agent acts only with access granted for this task and person, can't
+      grant itself more, and can be cut off from new access immediately.
+  - name: Observability
+    covers: a record of what an agent did and who it did it for
+    invariant: >-
+      Every run leaves a tamper-evident record, outside the agent's reach, that
+      ties each action to the agent and the person.
+
+# The paper's figure of the boundaries at work. bin/check-copy holds this
+# number and caption to the paper's own, so the page and the PDF cannot caption
+# one drawing two ways.
+figure:
+  n: 2
+  caption: Every boundary sits outside the agent
