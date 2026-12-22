@@ -242,7 +242,9 @@ disableKinds = ["taxonomy", "term", "RSS"]
     { name = "Keycard",     logo = "keycard",     height = 17.5 },
     { name = "Snyk",        logo = "snyk",        height = 24 },
     { name = "Socket",      logo = "socket",      height = 19 },
+    { name = "Tailscale",   logo = "tailscale",   height = 18 },
     { name = "Tessl",       logo = "tessl",       height = 22 },
+    { name = "Tracebit",    logo = "tracebit",    height = 21 },
   ]
 
 # The event strip and the closing block render only while `until` is in the
