@@ -1,8 +1,8 @@
 {
   "artifact": "static/software-factory.pdf",
-  "bytes": 694409,
+  "bytes": 693574,
   "pages": 26,
-  "sha256": "3303946554c18d04295a10525aff601db552f6ae2ed8f6599e439d83a710f628",
+  "sha256": "d5ac77d1c503e1921240b52b9db96acba3a4e93fc154a2cfb299e2370ba286ae",
   "source_date_epoch": "1791892800",
   "built_by": {
     "producer": "Skia/PDF m155",
@@ -10,7 +10,7 @@
     "pandoc": "pandoc 3.10.1"
   },
   "inputs": {
-    "bin/build-pdf": "ffba161fc09a2458a9ab1b91ccc8e9a8fcedee77659a4bbba7e906a9cf9ca83b",
+    "bin/build-pdf": "57147f89a70846d917b7c994df155cd3c357788bfd8ffe661600592d6dcf4b97",
     "bin/papers.py": "4e4666fa2eabd31f00747ee914cc28a1ce4d767cb7cc529827647868b44c06a2",
     "bin/print-page.mjs": "119d3f84951a91d113b1b9bc1d22114ab339dbcee5c1f3a025e2c2d51babd47d",
     "bin/vendor/paged.polyfill.js": "f59f361802416c770d549a647958649af2cf6601999924bc00e4f507dad5269f",
