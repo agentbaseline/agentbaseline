@@ -561,6 +561,13 @@ SF_CSS = """
 
 /* The byline wraps between people, not inside a name ("William / Manning"). */
 .cover .by .nb { white-space:nowrap; }
+/* The thanks line reads as the byline's last line, a step quieter. The byline
+   leaves 6 mm under itself; this takes 4.5 of them back, so the two sit a line
+   apart rather than a block apart. Written from this side because `.cover
+   .by:has(+ .thanks)` does not apply once Paged.js has laid the cover out. */
+.cover .by + .thanks { font-family:"IBM Plex Serif",serif; font-size:9pt;
+  line-height:1.85; color:var(--faint); margin:-4.5mm 0 6mm; max-width:34em;
+  text-align:left; hyphens:none; }
 
 /* ── reference architecture: figures ───────────────────────────────────── */
 /* Captions as a datum row under the drawing: a rule, the figure's number in
@@ -981,9 +988,15 @@ def sf_front_matter(md, src):
         people.append((m.group(1), m.group(2)) if m else (seg, ""))
     if not people:
         sys.exit(f"{name}'s byline names nobody: {b.group(0)!r}")
+    # A paper may close its front matter by thanking its reviewers. Looked for
+    # only there — before the first section heading — so that the same words in
+    # the running text are left where they are.
+    rest = md[t.end():]
+    cut = re.search(r"^#\s", rest, re.M)
+    thanks = re.search(r"^With thanks\s.+$", rest[:cut.start()] if cut else rest, re.M)
     return {"title": t.group(1), "version": v.group(1), "date": when,
             "date_line": v.group(0).strip(), "byline": b.group(0).strip(),
-            "people": people}
+            "people": people, "thanks": thanks.group(0).strip() if thanks else ""}
 
 
 def page_phrases(path):
@@ -1306,6 +1319,21 @@ def build_refarch(paper, draft):
             sys.exit(f"could not lift the {what} out of the body; the cover would repeat "
                      f"it in the flow. Check the front matter of {rel(src)}.")
 
+    # A thanks line is a credit of the same kind as the byline, so it belongs on
+    # the cover with it. Left in the flow it fell between the contents and the
+    # first section and took a page of its own, which is how it printed until
+    # now. Lifted from the front of the body, so the same words in the running
+    # text are left where they are.
+    thanks = ""
+    if fm["thanks"]:
+        m = re.match(r"^\s*<p>(With thanks\s.*?)</p>", body, flags=re.S)
+        if not m:
+            sys.exit(f"{rel(src)} thanks its reviewers in its front matter, but that "
+                     f"paragraph is not where the cover expects it — directly after the "
+                     f"byline. Move it there, or update build_refarch().")
+        thanks = m.group(1).strip()
+        body = body[m.end():]
+
     body, figs = figures(body, src, draft)
     body = sf_inline_figures(body)
     body = sf_tables(body)
@@ -1373,7 +1401,8 @@ def build_refarch(paper, draft):
     <div class="cell sep"><dt>Version</dt><dd>{html.escape(fm["version"])}</dd></div>
     <div class="cell sep"><dt>Published</dt><dd>{date}</dd></div>
   </dl>
-  <p class="by">{byline}</p>
+  <p class="by">{byline}</p>{f"""
+  <p class="thanks">{thanks}</p>""" if thanks else ""}
   <p class="meta">
     Open for comment at agentbaseline.org<br>
     Prose and figures CC BY 4.0
