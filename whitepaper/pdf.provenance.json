@@ -1,8 +1,8 @@
 {
   "artifact": "static/whitepaper.pdf",
-  "bytes": 1033270,
+  "bytes": 1034289,
   "pages": 27,
-  "sha256": "c7a103ca9ece59998b25bc22cdcc1078b35200f93b717ddb4e67205beb82e6b3",
+  "sha256": "d87436b3865504360fdafb70ebc4a66f67d6e88c38c4c1c7725233fad5b089cd",
   "source_date_epoch": "1785412800",
   "built_by": {
     "producer": "Skia/PDF m150",
@@ -10,7 +10,7 @@
     "pandoc": "pandoc 3.10.1"
   },
   "inputs": {
-    "bin/build-pdf": "ffba161fc09a2458a9ab1b91ccc8e9a8fcedee77659a4bbba7e906a9cf9ca83b",
+    "bin/build-pdf": "c2413dc1d9bed728facef848e2d5ce87e912141443608737f5b70141b2e9f7e7",
     "bin/controls_source.py": "ade276753e0ac230bfde2e0836c4abe74cab4b9c2e5accd586c3cd8a2f156b9d",
     "bin/papers.py": "4e4666fa2eabd31f00747ee914cc28a1ce4d767cb7cc529827647868b44c06a2",
     "bin/print-page.mjs": "119d3f84951a91d113b1b9bc1d22114ab339dbcee5c1f3a025e2c2d51babd47d",

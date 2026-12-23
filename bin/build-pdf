@@ -360,27 +360,42 @@ body { font-family:"IBM Plex Serif",Georgia,serif; font-size:10pt;
   margin-left:.5pt; }
 
 /* ── contents ──────────────────────────────────────────────────────────── */
-.toc { break-before:page; }
+/* Two devices, not seven. An earlier version set a dotted leader on every
+   row, a hairline under every row (inherited from the running-text link
+   rule), a hairline between every top-level entry, a 7 mm indent, three type
+   families and page numbers in two greys — each of them grouping or
+   connecting, all at once, on a page whose whole job is to be scanned. What
+   is left is weight (the section, in the same voice as the section openers)
+   and space (what belongs under it).
+   The measure is the reason the leaders could go. A leader exists to carry
+   the eye across a gap; narrow the column until the gap is short and there
+   is nothing to carry.
+   Ragged right, because the body is justified and a contents entry that
+   wraps is a two-word second line: justifying that opens word gaps wide
+   enough to read as a column rule.
+   break-after, because the contents owns its page. It used to end one by
+   being tall enough to fill it, which is not a rule: trimming the list let
+   the body's first paragraph ride up under the last entry. */
+.toc { break-before:page; break-after:page; max-width:98mm;
+  text-align:left; hyphens:none; }
 .toc h2 { font-family:"Chakra Petch",sans-serif; font-weight:600; font-size:9pt;
   letter-spacing:.16em; text-transform:uppercase; color:var(--soft);
-  margin:0 0 6mm; padding-bottom:2.5mm; border-bottom:.5pt solid var(--rule); }
+  margin:0 0 5mm; padding-bottom:2.5mm; border-bottom:.5pt solid var(--rule); }
 .toc ol { list-style:none; margin:0; padding:0; }
 .toc li { margin:0; }
-.toc a { text-decoration:none; color:var(--ink); display:flex;
-  align-items:baseline; gap:0; }
-.toc .t { order:1; }
-/* the leader: a dotted rule that grows to fill, so the number always lands
-   on the right margin however long the title is */
-.toc a::before { content:""; order:2; flex:1 1 auto; margin:0 3pt;
-  border-bottom:.4pt dotted var(--rule); transform:translateY(-2px); }
-.toc a::after { content:target-counter(attr(href), page); order:3;
-  font-family:"IBM Plex Mono",monospace; font-size:8.5pt; color:var(--soft);
-  font-variant-numeric:tabular-nums; }
+.toc a { text-decoration:none; border-bottom:none; color:var(--ink);
+  display:flex; justify-content:space-between; align-items:baseline; gap:5mm; }
+/* The number is set in its row's own face, so a line reads as one thing
+   rather than as a title and a separate mono label. */
+.toc a::after { content:target-counter(attr(href), page); font-size:9pt;
+  color:var(--faint); font-variant-numeric:tabular-nums; }
+/* Space above a section, not a rule through it. */
 .toc li.l1 > a { font-family:"Figtree",sans-serif; font-weight:500; font-size:10.5pt;
-  padding:2.6mm 0 1mm; }
-.toc li.l1 + li.l1 > a { border-top:.4pt solid var(--line); }
-.toc li.l2 > a { font-size:9.5pt; color:var(--soft); padding:.7mm 0 .7mm 7mm; }
-.toc li.l2 > a::after { color:var(--faint); }
+  padding:3.6mm 0 0; }
+.toc li:first-child > a { padding-top:0; }
+.toc li.l2 > a { font-size:9.5pt; color:var(--soft); padding:1.4mm 0 0; }
+/* The indent hangs off the title, so the numbers stay in one column. */
+.toc li.l2 .t { padding-left:4.5mm; }
 
 /* ── running text ──────────────────────────────────────────────────────── */
 h1:not(.covertitle) { font-family:"Figtree",sans-serif; font-weight:600; font-size:19pt;
@@ -546,6 +561,13 @@ SF_CSS = """
 
 /* The byline wraps between people, not inside a name ("William / Manning"). */
 .cover .by .nb { white-space:nowrap; }
+/* The thanks line reads as the byline's last line, a step quieter. The byline
+   leaves 6 mm under itself; this takes 4.5 of them back, so the two sit a line
+   apart rather than a block apart. Written from this side because `.cover
+   .by:has(+ .thanks)` does not apply once Paged.js has laid the cover out. */
+.cover .by + .thanks { font-family:"IBM Plex Serif",serif; font-size:9pt;
+  line-height:1.85; color:var(--faint); margin:-4.5mm 0 6mm; max-width:34em;
+  text-align:left; hyphens:none; }
 
 /* ── reference architecture: figures ───────────────────────────────────── */
 /* Captions as a datum row under the drawing: a rule, the figure's number in
@@ -966,9 +988,15 @@ def sf_front_matter(md, src):
         people.append((m.group(1), m.group(2)) if m else (seg, ""))
     if not people:
         sys.exit(f"{name}'s byline names nobody: {b.group(0)!r}")
+    # A paper may close its front matter by thanking its reviewers. Looked for
+    # only there — before the first section heading — so that the same words in
+    # the running text are left where they are.
+    rest = md[t.end():]
+    cut = re.search(r"^#\s", rest, re.M)
+    thanks = re.search(r"^With thanks\s.+$", rest[:cut.start()] if cut else rest, re.M)
     return {"title": t.group(1), "version": v.group(1), "date": when,
             "date_line": v.group(0).strip(), "byline": b.group(0).strip(),
-            "people": people}
+            "people": people, "thanks": thanks.group(0).strip() if thanks else ""}
 
 
 def page_phrases(path):
@@ -1291,6 +1319,21 @@ def build_refarch(paper, draft):
             sys.exit(f"could not lift the {what} out of the body; the cover would repeat "
                      f"it in the flow. Check the front matter of {rel(src)}.")
 
+    # A thanks line is a credit of the same kind as the byline, so it belongs on
+    # the cover with it. Left in the flow it fell between the contents and the
+    # first section and took a page of its own, which is how it printed until
+    # now. Lifted from the front of the body, so the same words in the running
+    # text are left where they are.
+    thanks = ""
+    if fm["thanks"]:
+        m = re.match(r"^\s*<p>(With thanks\s.*?)</p>", body, flags=re.S)
+        if not m:
+            sys.exit(f"{rel(src)} thanks its reviewers in its front matter, but that "
+                     f"paragraph is not where the cover expects it — directly after the "
+                     f"byline. Move it there, or update build_refarch().")
+        thanks = m.group(1).strip()
+        body = body[m.end():]
+
     body, figs = figures(body, src, draft)
     body = sf_inline_figures(body)
     body = sf_tables(body)
@@ -1358,7 +1401,8 @@ def build_refarch(paper, draft):
     <div class="cell sep"><dt>Version</dt><dd>{html.escape(fm["version"])}</dd></div>
     <div class="cell sep"><dt>Published</dt><dd>{date}</dd></div>
   </dl>
-  <p class="by">{byline}</p>
+  <p class="by">{byline}</p>{f"""
+  <p class="thanks">{thanks}</p>""" if thanks else ""}
   <p class="meta">
     Open for comment at agentbaseline.org<br>
     Prose and figures CC BY 4.0
