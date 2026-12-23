@@ -9,6 +9,17 @@ never reused.
 ## [Unreleased]
 
 ### Added
+- *Secure Business Agents: A Reference Architecture*, version 1 (21 December 2026), a third
+  paper, on the agents a business runs in its own systems of record — CRM, ERP, HRIS, mail.
+  Its source is `secure-business-agents/secure-business-agents.md`; its PDF is
+  `/secure-business-agents.pdf`, 24 pages, listed under Artifacts after the software
+  factory's. Its page, `/reference-architecture/secure-business-agents`, shows the paper's
+  four security boundaries, its four maturity levels, Levels 0 to 3, and its six authors. The
+  paper's three figures are redrawn in this repository's own figure system and held to
+  `bin/check-figure`'s eleven geometry rules at print and at phone widths. Every author is
+  confirmed in `secure-business-agents/contributors.yaml`; the consent gate refuses to print a
+  cover otherwise. Comments go through an issue form of its own, which applies the
+  `secure-business-agents` label. *(2026-12-21, Nick Tassone, Keycard)*
 - *The Secure Software Factory: A Reference Architecture*, version 1 (13 October 2026), a
   second paper that applies the baseline to AI agents that write and ship code. Its source is
   `software-factory/software-factory.md`; its PDF is `/software-factory.pdf`, listed under
@@ -31,6 +42,17 @@ never reused.
   Figtree face to render. *(2026-09-18)*
 
 ### Changed
+- `/reference-architecture` is a series rather than a single paper. It is now an index, and
+  each paper has a child path: the software factory moves to
+  `/reference-architecture/software-factory`, and the business agents paper sits beside it.
+  Nothing redirects the old path — the index that now lives there is the point — so a link to
+  it lands one click short of the software factory until it is repointed. The papers are
+  listed in `params.refarchs.order` in `hugo.toml`, and the CI figure loop,
+  `bin/check-figure`'s boxed-figure gate and `bin/sync-figure-partial` all read that list, so
+  a fourth paper is a configuration change. Each page's prose moved into its own content front
+  matter, so the two papers no longer share one hardcoded voice. Every page's utility bar
+  links the index, named for the series and marked New until 4 January; the homepage's first
+  screen names the newest paper only. *(2026-12-21, Nick Tassone, Keycard)*
 - Comment on v1.0-draft closed on 30 September 2026, so the bar no longer shows a deadline,
   the pages' descriptions no longer ask for comment, and the homepage's review section says
   where the comments went: the issues. *(2026-10-13, Matthew Creager, Keycard)*
